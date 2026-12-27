@@ -1,0 +1,35 @@
+import type { Metadata } from "next";
+import { AdminShell } from "@/components/admin-shell";
+import { Submit } from "@/components/ui";
+import { requireAdmin } from "@/lib/auth";
+import { db, must, type Package } from "@/lib/db";
+import { savePackage } from "../actions";
+
+export const dynamic = "force-dynamic";
+export const metadata: Metadata = { title: "Packages", robots: { index: false } };
+
+function Editor({ p, sort }: { p?: Package; sort: number }) {
+  return (
+    <form action={savePackage} className="card stack">
+      {p && <input type="hidden" name="id" value={p.id} />}
+      <div className="grid">
+        <label>Name<input name="name" defaultValue={p?.name} required maxLength={60} /></label>
+        <label>Price in PKR<input name="price_pkr" inputMode="numeric" defaultValue={p?.price_pkr ?? ""} /></label>
+        <label>Duration<input name="duration" defaultValue={p?.duration} placeholder="for 12 weeks" maxLength={40} /></label>
+        <label>Order<input name="sort" type="number" min={0} max={999} defaultValue={p?.sort ?? sort} /></label>
+      </div>
+      <label>Short description<input name="summary" defaultValue={p?.summary} maxLength={200} /></label>
+      <label>What's included, one per line<textarea name="features" rows={5} defaultValue={p?.features.join("\n")} /></label>
+      <div className="row">
+        <label className="check"><input type="checkbox" name="active" defaultChecked={p?.active} />Show on website</label>
+        <label className="check"><input type="checkbox" name="featured" defaultChecked={p?.featured} />Highlight</label>
+        <Submit busy="Saving">{p ? "Save package" : "Add package"}</Submit>
+      </div>
+    </form>
+  );
+}
+export default async function Packages() {
+  await requireAdmin();
+  const list = must(await db().from("packages").select("*").order("sort")) as Package[];
+  return <AdminShell title="Packages">{list.map((p) => <Editor key={p.id} p={p} sort={0} />)}<h2>New package</h2><Editor key={list.length} sort={list.length + 1} /></AdminShell>;
+}
