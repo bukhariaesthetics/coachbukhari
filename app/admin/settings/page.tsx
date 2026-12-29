@@ -24,7 +24,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
       <form action={blockDate} className="row"><input type="date" name="day" required aria-label="Day off" /><Submit className="btn small quiet" busy="Saving">Block this day</Submit></form>
       {must(b).map((d) => <form action={unblockDate} className="row" key={d.day}><span>{d.day}</span><input type="hidden" name="day" value={d.day} /><Submit className="btn small quiet" busy="Saving">Unblock</Submit></form>)}
       <h2>Website and payments</h2>
-      <SettingsForm s={s} />
+      <SettingsForm s={s} base={process.env.SUPABASE_URL ?? ""} />
     </AdminShell>
   );
 }

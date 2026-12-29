@@ -19,7 +19,11 @@ function Editor({ p, sort }: { p?: Package; sort: number }) {
         <label>Order<input name="sort" type="number" min={0} max={999} defaultValue={p?.sort ?? sort} /></label>
       </div>
       <label>Short description<input name="summary" defaultValue={p?.summary} maxLength={200} /></label>
-      <label>What's included, one per line<textarea name="features" rows={5} defaultValue={p?.features.join("\n")} /></label>
+      <label>What's included, one per line <i>Title | short description | value in PKR. Start with &quot;Bonus:&quot; to tag it.</i>
+        <textarea name="features" rows={6} defaultValue={p?.features.join("\n")} placeholder={"Custom desi diet plan | Built around your home food | 15000\nBonus: Ramzan plan | Sehri and iftar guide | 5000"} /></label>
+      <label>What they walk away with, one per line <i>Shown as ticks next to the price</i>
+        <textarea name="outcomes" rows={4} defaultValue={p?.outcomes.join("\n")} placeholder={"A plan you can follow at home\nWeekly check-ins with your coach"} /></label>
+      <p className="fine">The website shows the highlighted package (or the first active one) as the main offer, and the rest as other plans.</p>
       <div className="row">
         <label className="check"><input type="checkbox" name="active" defaultChecked={p?.active} />Show on website</label>
         <label className="check"><input type="checkbox" name="featured" defaultChecked={p?.featured} />Highlight</label>

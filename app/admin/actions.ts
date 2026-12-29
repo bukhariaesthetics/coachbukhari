@@ -3,6 +3,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { endSession, passwordMatches, requireAdmin, startSession } from "@/lib/auth";
 import { db, isLive, must, underLimit } from "@/lib/db";
+import { readImage } from "@/lib/images";
 import { normalisePhone } from "@/lib/slots";
 import { parseVideo } from "@/lib/video";
 import type { FormState } from "../actions";
@@ -51,22 +52,38 @@ export async function savePackage(f: FormData) {
   const row = {
     name: str(f, "name", 60) || "Untitled package", summary: str(f, "summary", 200), duration: str(f, "duration", 40),
     price_pkr: price > 0 && price < 100_000_000 ? price : null,
-    features: str(f, "features", 2000).split("\n").map((x) => x.trim()).filter(Boolean),
+    features: str(f, "features", 4000).split("\n").map((x) => x.trim()).filter(Boolean),
+    outcomes: str(f, "outcomes", 2000).split("\n").map((x) => x.trim()).filter(Boolean),
     featured: f.has("featured"), active: f.has("active"), sort: clamp(Number(str(f, "sort")), 0, 999),
   };
   const id = str(f, "id");
   ok(id ? await db().from("packages").update(row).eq("id", id) : await db().from("packages").insert(row));
   revalidatePath("/admin/packages");
 }
-export async function saveResult(f: FormData) {
+/** Uploads an image to the public site-media bucket and returns its path. */
+async function uploadMedia(file: FormDataEntryValue | null, folder: string) {
+  const img = await readImage(file, folder);
+  if (!img) return null;
+  must(await db().storage.from("site-media").upload(img.path, img.buf, { contentType: img.type }));
+  return img.path;
+}
+async function removeMedia(path: string) {
+  if (path) await db().storage.from("site-media").remove([path]);
+}
+
+export async function saveResult(_: FormState, f: FormData): Promise<FormState> {
   await requireAdmin();
-  const row = { client_name: str(f, "client_name", 60), quote: str(f, "quote", 600), outcome: str(f, "outcome", 100) };
-  if (row.client_name && row.quote) ok(await db().from("results").insert(row));
-  revalidatePath("/admin/results");
+  const row = { client_name: str(f, "client_name", 60), quote: str(f, "quote", 600), outcome: str(f, "outcome", 100), stat: str(f, "stat", 20) };
+  if (!row.client_name || !row.quote) return { error: "Add the client's name and their words." };
+  let photo_path = "";
+  try { photo_path = (await uploadMedia(f.get("photo"), "results")) ?? ""; } catch (e) { return { error: (e as Error).message }; }
+  ok(await db().from("results").insert({ ...row, photo_path }));
+  redirect("/admin/results?saved=1");
 }
 export async function deleteResult(f: FormData) {
   await requireAdmin();
-  ok(await db().from("results").delete().eq("id", str(f, "id")));
+  const r = must(await db().from("results").delete().eq("id", str(f, "id")).select("photo_path"));
+  for (const x of r) await removeMedia(x.photo_path);
   revalidatePath("/admin/results");
 }
 
@@ -78,8 +95,19 @@ export async function saveSettings(_: FormState, f: FormData): Promise<FormState
   if (whatsapp === null) return { error: "That WhatsApp number is not valid." };
   if (ig && !/^https:\/\/(www\.)?instagram\.com\//.test(ig)) return { error: "The Instagram link should start with https://instagram.com/" };
   if (pixel && !/^\d{8,20}$/.test(pixel)) return { error: "The Meta Pixel ID should be numbers only." };
+  const total = clamp(Number(str(f, "spots_total")), 0, 999);
+  const left = Math.min(total, clamp(Number(str(f, "spots_left")), 0, 999));
+  const current = must(await db().from("settings").select("coach_photo").eq("id", 1).single());
+  let coach_photo = current.coach_photo as string;
+  try {
+    const up = await uploadMedia(f.get("coach_photo_file"), "coach");
+    if (up || f.has("remove_photo")) { await removeMedia(coach_photo); coach_photo = up ?? ""; }
+  } catch (e) { return { error: (e as Error).message }; }
   ok(await db().from("settings").update({
     video_url, whatsapp, instagram_url: ig, meta_pixel_id: pixel, coach_bio: str(f, "coach_bio", 1500),
+    coach_name: str(f, "coach_name", 60) || "Coach Bukhari", coach_quote: str(f, "coach_quote", 200), coach_photo,
+    hero_badge: str(f, "hero_badge", 80), spots_total: total, spots_left: left,
+    ig_name: str(f, "ig_name", 60), ig_posts: str(f, "ig_posts", 12), ig_followers: str(f, "ig_followers", 12), ig_following: str(f, "ig_following", 12),
     call_minutes: clamp(Number(str(f, "call_minutes")), 10, 180),
     notice_hours: clamp(Number(str(f, "notice_hours")), 0, 168),
     days_ahead: clamp(Number(str(f, "days_ahead")), 1, 60),

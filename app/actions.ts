@@ -1,6 +1,6 @@
 "use server";
-import { randomUUID } from "node:crypto";
 import { redirect } from "next/navigation";
+import { readImage } from "@/lib/images";
 import { db, getBookingByToken, getSettings, getSlots, isLive, must, underLimit } from "@/lib/db";
 import { EXPERIENCE, GENDERS, GOALS, START } from "@/lib/options";
 import { normalisePhone } from "@/lib/slots";
@@ -41,26 +41,17 @@ export async function book(_: FormState, f: FormData): Promise<FormState> {
   redirect(`/booked/${must(r).token}?new=1`);
 }
 
-const TYPES: Record<string, { ext: string; magic: (b: Buffer) => boolean }> = {
-  "image/jpeg": { ext: "jpg", magic: (b) => b[0] === 0xff && b[1] === 0xd8 },
-  "image/png": { ext: "png", magic: (b) => b.subarray(1, 4).toString() === "PNG" },
-  "image/webp": { ext: "webp", magic: (b) => b.subarray(8, 12).toString() === "WEBP" },
-};
-
 export async function uploadProof(_: FormState, f: FormData): Promise<FormState> {
   const b = await getBookingByToken(String(f.get("token") ?? ""));
   if (!b || !["requested", "submitted", "rejected"].includes(b.payment_status)) return { error: "This payment link is not active." };
-  const file = f.get("proof");
-  if (!(file instanceof File) || !file.size) return { error: "Choose your payment screenshot first." };
-  if (file.size > 4 * 1024 * 1024) return { error: "That image is over 4 MB. Please upload a smaller screenshot." };
-  const buf = Buffer.from(await file.arrayBuffer());
-  const type = TYPES[file.type];
-  if (!type?.magic(buf)) return { error: "Upload a JPG, PNG or WebP image." };
+  let img;
+  try { img = await readImage(f.get("proof"), b.id); } catch (e) { return { error: (e as Error).message }; }
+  if (!img) return { error: "Choose your payment screenshot first." };
   if (!(await underLimit("proof", 10, 60))) return { error: "Too many uploads. Please try again in an hour." };
 
   const c = db();
-  const path = `${b.id}/${randomUUID()}.${type.ext}`;
-  must(await c.storage.from("payment-proofs").upload(path, buf, { contentType: file.type }));
+  const path = img.path;
+  must(await c.storage.from("payment-proofs").upload(path, img.buf, { contentType: img.type }));
   // The status check stops an upload from overwriting a payment approved in the meantime.
   must(await c.from("bookings").update({ proof_path: path, payment_status: "submitted" })
     .eq("id", b.id).in("payment_status", ["requested", "submitted", "rejected"]).select("id"));

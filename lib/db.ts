@@ -6,14 +6,19 @@ import { buildSlots, type Hours } from "./slots";
 
 export type Settings = {
   video_url: string; whatsapp: string; instagram_url: string; meta_pixel_id: string; coach_bio: string;
+  coach_name: string; coach_quote: string; coach_photo: string; hero_badge: string;
+  spots_total: number; spots_left: number; ig_name: string; ig_posts: string; ig_followers: string; ig_following: string;
   call_minutes: number; notice_hours: number; days_ahead: number;
   bank_details: string; jazzcash_details: string; easypaisa_details: string;
 };
 export type Package = {
   id: string; name: string; summary: string; duration: string; price_pkr: number | null;
-  features: string[]; featured: boolean; active: boolean; sort: number;
+  features: string[]; outcomes: string[]; featured: boolean; active: boolean; sort: number;
 };
-export type Result = { id: string; client_name: string; quote: string; outcome: string };
+export type Result = { id: string; client_name: string; quote: string; outcome: string; stat: string; photo_path: string };
+
+/** Public URL of an image in the site-media bucket. */
+export const mediaUrl = (path: string) => `${process.env.SUPABASE_URL}/storage/v1/object/public/site-media/${path}`;
 export type Booking = {
   id: string; token: string; created_at: string; starts_at: string; ends_at: string;
   status: "booked" | "completed" | "no_show" | "cancelled";
@@ -38,7 +43,8 @@ export function must<T>(r: { data: T; error: { message: string } | null }): NonN
 }
 
 const DEFAULTS: Settings = {
-  video_url: "", whatsapp: "", instagram_url: "", meta_pixel_id: "", coach_bio: "", call_minutes: 30,
+  video_url: "", whatsapp: "", instagram_url: "", meta_pixel_id: "", coach_bio: "", coach_name: "Coach Bukhari", coach_quote: "", coach_photo: "", hero_badge: "",
+  spots_total: 0, spots_left: 0, ig_name: "", ig_posts: "", ig_followers: "", ig_following: "", call_minutes: 30,
   notice_hours: 12, days_ahead: 14, bank_details: "", jazzcash_details: "", easypaisa_details: "",
 };
 

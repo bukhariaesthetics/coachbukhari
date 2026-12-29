@@ -14,14 +14,14 @@ export default async function BookPage() {
     date: d.date, label: fmtDay(d.slots[0]), slots: d.slots.map((iso) => ({ iso, label: fmtTime(iso) })),
   }));
   return (
-    <Shell s={s} cta={false}>
+    <Shell s={s}>
       <div className="wrap narrow band">
         <h1>Book your free call</h1>
         <p className="lead">{s.call_minutes} minutes. We'll contact you on WhatsApp at the time you choose.</p>
         {isLive() && !view.length ? (
           <div className="note"><b>All calls are booked right now.</b>
             <p>{s.whatsapp ? <><a href={waLink(s.whatsapp, "Hi, I'd like a free call but no times are open.")}>Message us on WhatsApp</a> and we'll find you a time.</> : "Please check again tomorrow. New times open every day."}</p></div>
-        ) : <BookingForm days={view} />}
+        ) : <BookingForm days={view} minutes={s.call_minutes} />}
       </div>
     </Shell>
   );
