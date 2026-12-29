@@ -76,7 +76,7 @@ export default async function Home() {
           <p className="badge"><i />{badge}</p>
           <h1 className="t1">Get in shape without giving up taste.</h1>
           <p className="sub">Real coaching. Real food. <span className="grad">Real results.</span></p>
-          <p className="intro">One-on-one online fitness coaching with {s.coach_name}. Your food, your timings, your body. Watch the video, then book a free call.</p>
+          <p className="intro">One-on-one online coaching for men and women. No boring diets, no guesswork. Watch the video, then book a free call.</p>
           {video ? <VideoCard src={video.src} kind={video.kind} thumb={ytId ? `https://i.ytimg.com/vi/${ytId}/hqdefault.jpg` : null} />
             : <div className="vcard empty"><span className="play"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="currentColor" /></svg></span><p>The coaching video goes here</p></div>}
           <div className="ctas">
