@@ -54,8 +54,8 @@ export const REVIEWS: ProofReview[] = [
 export type ProofPhoto = { id: string; caption?: string };
 export const TRANSFORMATIONS: ProofPhoto[] = [
   { id: "f85aa0ca", caption: "110 kg → 90 kg" },
-  { id: "a6487c1e" }, { id: "915f4a35" }, { id: "27e9d673" }, { id: "47001cc1" },
-  { id: "61a0e2d7", caption: "Day 1 → Day 30" }, { id: "a25eed13" }, { id: "282b398e" }, { id: "4ac1d5bd" },
+  { id: "a6487c1e" }, { id: "855969ce" }, { id: "915f4a35" }, { id: "27e9d673" }, { id: "47001cc1" },
+  { id: "61a0e2d7", caption: "Day 1 → Day 30" }, { id: "a25eed13" }, { id: "282b398e" }, { id: "79f7affc" }, { id: "4ac1d5bd" },
   { id: "2705c7df" }, { id: "6b091805" }, { id: "1bdd985d", caption: "78 kg → 69 kg" }, { id: "520184e7" },
   { id: "b26a1646" }, { id: "a31fa5d8" }, { id: "a617aa9e" }, { id: "474c1f0f" }, { id: "689e9665" },
   { id: "634bbab6" }, { id: "cd243d4a" }, { id: "3ea84557" }, { id: "02877fda" }, { id: "4f6a29e1" },
