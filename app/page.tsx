@@ -8,7 +8,7 @@ import { fmtDay, fmtPkr, fmtTime } from "@/lib/slots";
 import { parseVideo } from "@/lib/video";
 import Proof from "@/components/proof";
 import Phases from "@/components/phases";
-import { KG_LOST } from "@/lib/proof";
+import { KG_LOST, TRANSFORMATIONS, photo } from "@/lib/proof";
 import Pricing, { type Plan } from "@/components/pricing";
 import { MEALS } from "@/lib/meals";
 import { RESULTS as PROOF } from "@/lib/proof";
@@ -78,13 +78,17 @@ export default async function Home() {
           <p className="badge"><i />{badge}</p>
           <h1 className="t1">Get in shape without giving up taste.</h1>
           <p className="sub">Real coaching. Real food. <span className="grad">Real results.</span></p>
-          <p className="intro">One-on-one online coaching for men and women. No boring diets, no guesswork. Watch the video, then book a free call.</p>
+          <p className="intro">One-on-one online coaching for men and women. No boring diets, no guesswork. {video ? "Watch the video, then book a free call." : "Book a free call to get started."}</p>
           {video ? <VideoCard src={video.src} kind={video.kind} thumb={ytId ? `https://i.ytimg.com/vi/${ytId}/hqdefault.jpg` : null} />
-            : <div className="vcard empty"><span className="play"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="currentColor" /></svg></span><p>The coaching video goes here</p></div>}
+            : <a href="#results" className="heroproof">
+                <span className="hpgrid">{TRANSFORMATIONS.slice(0, 3).map((t) => <img key={t.id} src={photo(t.id)} alt="Client before and after" />)}</span>
+                <span className="hpcap"><b className="cond grad">{KG_LOST}+ kg</b> lost by real clients<em>See all {TRANSFORMATIONS.length} transformations <Icon name="arrow" /></em></span>
+              </a>}
           <div className="ctas">
             <a href="/book" className="btn">Book your free call <Icon name="arrow" /></a>
             {links[0].id === "results" && <a href="#results" className="btn ghost">See the results</a>}
           </div>
+          <p className="trust">Free 30-min call · No payment to book · Daily 6–9 pm</p>
           <Spots left={s.spots_left} total={s.spots_total} />
           {stats.length > 0 && <div className="stats">{stats.map((r) => <p key={r.key}><b>{r.big}</b><span>{r.small}</span></p>)}</div>}
         </div>

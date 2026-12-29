@@ -392,3 +392,15 @@ fieldset { border:0; padding:0; min-width:0; } legend { font-weight:600; font-si
   .prow { grid-auto-columns:78%; gap:.75rem; margin:0 -1.25rem; padding:0 1.25rem; scroll-padding:0 1.25rem; }
   .parrows { display:none; } .rshot { height:300px; }
 }
+
+/* hero proof card (shown until the video is added) */
+.heroproof { width:min(760px,100%); margin-top:2.2rem; border-radius:22px; overflow:hidden; border:1px solid var(--dline); background:#101010; display:block; color:#f4f2ec; text-decoration:none; box-shadow:0 30px 80px -30px rgba(0,0,0,.8); }
+.hpgrid { display:grid; grid-template-columns:repeat(3,1fr); gap:2px; background:#000; }
+.hpgrid img { width:100%; aspect-ratio:1; object-fit:cover; display:block; }
+.hpcap { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:center; gap:.2rem .5rem; padding:1rem 1.2rem; font-weight:600; font-size:.95rem; color:#d8d4cc; }
+.hpcap b { font-size:1.7rem; line-height:1; }
+.hpcap em { font-style:normal; flex-basis:100%; text-align:center; color:#8fb8ff; font-size:.85rem; display:inline-flex; justify-content:center; align-items:center; gap:.3rem; }
+.hpcap em svg { width:14px; height:14px; }
+.heroproof:hover .hpgrid img { opacity:.92; }
+.trust { margin-top:1rem; font-size:.82rem; color:#8c877d; text-align:center; }
+@media (max-width:560px) { .hpgrid { grid-template-columns:1fr 1fr; } .hpgrid img:nth-child(3) { display:none; } }
