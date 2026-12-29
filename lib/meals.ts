@@ -2,7 +2,7 @@
 export type Meal = { id: string; name: string; kcal: number; p: number; c: number; f: number };
 const m = (id: string, name: string, p: number, c: number, f: number, kcal: number): Meal => ({ id, name, p, c, f, kcal });
 export const MEALS: Meal[] = [
-  m("a3e4af15", "Diet Biryani", 42, 63, 8, 480),
+  m("17aa452d", "Diet Biryani", 42, 63, 8, 480),
   m("7ab26052", "Protein Pizza", 45, 40, 10, 420),
   m("af077f92", "Double Decker Diet Burger", 35, 40, 6, 370),
   m("be05f990", "Diet Shawarma", 38, 35, 6, 320),
