@@ -119,8 +119,8 @@ a.card { color:inherit; text-decoration:none; transition:transform .2s, box-shad
 .igmore { display:flex; align-items:center; justify-content:center; gap:.35rem; margin-top:1.1rem; padding-top:1rem; border-top:1px solid #eee; color:#0095f6; font-weight:600; font-size:.88rem; text-decoration:none; } .igmore svg { width:16px; height:16px; }
 
 /* problems */
-.probs { display:grid; grid-template-columns:repeat(4,1fr); gap:.9rem; margin-top:2.6rem; }
-.num { font-size:2rem; color:#b8b4ac; } .probs h3 { font-size:1.05rem; margin:.7rem 0 .4rem; } .probs p { font-size:.88rem; color:var(--soft); }
+.probs { display:grid; grid-template-columns:repeat(2,1fr); gap:.9rem; margin-top:2.6rem; }
+.num { font-size:2rem; color:#b8b4ac; }
 
 /* program */
 .phases { display:grid; gap:.8rem; margin-top:2.6rem; }
@@ -255,7 +255,7 @@ fieldset { border:0; padding:0; min-width:0; } legend { font-weight:600; font-si
   .pill.docked .brand span { display:none; }
   .wa { bottom:5.4rem; right:1rem; width:50px; height:50px; }
   .inside { grid-template-columns:1fr 1fr; } .inside b { font-size:2rem; }
-  .probs { grid-template-columns:1fr; }
+  .probs { grid-template-columns:1fr; } .prob { padding:1.2rem; }
   .phase { grid-template-columns:1fr; gap:.8rem; } .get { border-left:0; border-top:1px solid var(--dline); padding:1rem 0 0; }
   .notfor { grid-template-columns:1fr; }
   .mentor { grid-template-columns:1fr; gap:2rem; } .mphoto { position:static; max-width:420px; }
@@ -352,3 +352,14 @@ fieldset { border:0; padding:0; min-width:0; } legend { font-weight:600; font-si
 .meal .mac i { font-style:normal; font-size:.74rem; font-weight:700; color:var(--dtext); background:rgba(255,255,255,.07); border:1px solid var(--dline); padding:.18rem .5rem; border-radius:999px; }
 @media (max-width:820px) { .mgrid { grid-template-columns:repeat(3,1fr); } }
 @media (max-width:560px) { .mgrid { grid-template-columns:repeat(2,1fr); gap:.7rem; } .meal .mac { gap:.2rem; flex-wrap:nowrap; } .meal .mac i { font-size:.64rem; padding:.15rem .36rem; } .meal figcaption { padding:.7rem .75rem .8rem; } .meal b { font-size:.88rem; } .meal .kcal { font-size:1.35rem; } }
+
+/* problem -> fix */
+.prob { display:grid; gap:1rem; padding:1.5rem; }
+.pbad, .pfix { display:grid; grid-template-columns:auto 1fr; gap:.85rem; align-items:start; }
+.pbad h3 { font-size:1.05rem; margin:.1rem 0 .3rem; } .pbad p { font-size:.88rem; color:var(--soft); margin:0; }
+.pfix { padding-top:1rem; border-top:1px dashed var(--line); }
+.pfix p { margin:.15rem 0 0; font-weight:700; color:var(--ink); font-size:.95rem; }
+.pic { width:30px; height:30px; border-radius:50%; display:grid; place-items:center; }
+.pic svg { width:16px; height:16px; }
+.pic.no { background:#fdecec; color:#c23b3b; }
+.pic.yes { background:#e8f7ee; color:#11743c; }

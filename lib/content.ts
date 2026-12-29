@@ -10,10 +10,10 @@ export const INSIDE: { icon: string; big: string; text: string; href?: string }[
 ];
 
 export const PROBLEMS = [
-  { title: "Copied charts", text: "A diet plan full of foods nobody in your house cooks. It lasts a week." },
-  { title: "All or nothing", text: "One dawat or one late night and the whole week feels ruined." },
-  { title: "Nobody checking", text: "No one notices when you slip, so a bad day turns into a bad month." },
-  { title: "Quick fixes", text: "Crash diets drop weight fast and bring it back with interest." },
+  { title: "Boring food", text: "Boiled chicken and plain salad every day. Most people quit by week two.", fix: "Burgers, biryani and pizza, made to fit your macros." },
+  { title: "Copied charts", text: "A diet plan full of foods nobody in your house cooks. It lasts a week.", fix: "A plan built around your body, goal and routine." },
+  { title: "All or nothing", text: "One dawat or one late night and the whole week feels ruined.", fix: "Flexible meal options, so one off day doesn't undo the week." },
+  { title: "Nobody checking", text: "No one notices when you slip, so a bad day turns into a bad month.", fix: "Daily check-ins on Hybrid. Someone always notices." },
 ];
 
 export const PHASES = [
