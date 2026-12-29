@@ -6,6 +6,8 @@ import { FAQ, INSIDE, NOT_FOR, PHASES, PROBLEMS, STEPS, WHO, parseFeature } from
 import { db, getSettings, getSlots, isLive, mediaUrl, must, type Package, type Result } from "@/lib/db";
 import { fmtDay, fmtPkr, fmtTime } from "@/lib/slots";
 import { parseVideo } from "@/lib/video";
+import Proof from "@/components/proof";
+import { RESULTS as PROOF } from "@/lib/proof";
 
 export const dynamic = "force-dynamic";
 
@@ -42,12 +44,14 @@ export default async function Home() {
   const others = packages.filter((p) => p !== offer);
   const items = offer?.features.map(parseFeature) ?? [];
   const total = items.length && items.every((i) => i.value) ? items.reduce((a, i) => a + i.value!, 0) : 0;
-  const stats = results.filter((r) => r.stat || r.outcome).slice(0, 3);
+  const dbStats = results.filter((r) => r.stat || r.outcome).slice(0, 3);
+  const stats = dbStats.length ? dbStats.map((r) => ({ key: r.id, big: r.stat || r.outcome, small: r.stat ? r.outcome || r.client_name : r.client_name }))
+    : PROOF.slice(0, 3).map((r) => ({ key: r.name, big: r.stat, small: r.name }));
   const badge = s.hero_badge || (view[0] ? `Next free call: ${view[0].label}, ${view[0].slots[0].label}` : "Free 30-minute coaching call");
   const spotsNote = s.spots_total ? `${s.spots_left} of ${s.spots_total} spots left this month` : undefined;
 
   const links: NavLink[] = [
-    ...(results.length || ig ? [{ id: "results", label: "Results" }] : []),
+    { id: "results", label: "Results" },
     { id: "program", label: "Program" },
     { id: "coach", label: "Coach" },
     ...(offer ? [{ id: "pricing", label: "Pricing" }] : []),
@@ -72,7 +76,7 @@ export default async function Home() {
             {links[0].id === "results" && <a href="#results" className="btn ghost">See the results</a>}
           </div>
           <Spots left={s.spots_left} total={s.spots_total} />
-          {stats.length > 0 && <div className="stats">{stats.map((r) => <p key={r.id}><b>{r.stat || r.outcome}</b><span>{r.stat ? r.outcome || r.client_name : r.client_name}</span></p>)}</div>}
+          {stats.length > 0 && <div className="stats">{stats.map((r) => <p key={r.key}><b>{r.big}</b><span>{r.small}</span></p>)}</div>}
         </div>
       </section>
 
@@ -83,13 +87,14 @@ export default async function Home() {
         </div>
       </section>
 
-      {(results.length > 0 || ig) && (
+      {(
         <section id="results" className="sec">
           <div className="wrap">
             <Eyebrow>Proof, not promises</Eyebrow>
             <Title a="Real people. Real kitchens." b="Real results." />
             <p className="lede">Clients who followed the plan, in their own words.</p>
-            <div className="proof">
+            <Proof />
+            {results.length > 0 && <div className="proof">
               {results.map((r, i) => (
                 <article key={r.id} className={i === 0 ? "res wide" : "res"}>
                   <div className="res-text">
@@ -101,7 +106,7 @@ export default async function Home() {
                   {r.photo_path && <img src={mediaUrl(r.photo_path)} alt={`${r.client_name}'s result`} loading="lazy" />}
                 </article>
               ))}
-            </div>
+            </div>}
             {ig && (
               <div className="igcard">
                 <p className="ighead"><Icon name="ig" /> Instagram</p>
