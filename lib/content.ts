@@ -43,14 +43,16 @@ export const FAQ = [
   ["Is the call really free?", "Yes. We talk about your goal, your routine and whether coaching suits you. You don't pay anything to book, and you can say no."],
   ["What's the difference between Basic and Hybrid?", "Basic gives you a custom diet plan, a custom workout plan, lifestyle guidance and WhatsApp support on weekends. Hybrid includes everything in Basic, plus tasty meal options, 3D physique and sports performance training, daily check-ins, and 24/7 WhatsApp support."],
   ["Which length should I choose?", "We recommend 3 months, because that's enough time to build habits and see real change. 6 months gives you the most time to lock in your results, and it saves the most."],
+  ["How do I pay?", "By bank transfer, JazzCash or Easypaisa. If you decide to join after the call, we send you a private payment link."],
   ["Can I upgrade from Basic to Hybrid later?", "Yes. You can upgrade within the first 10 days of your plan. You only pay the difference between the two packages."],
   ["What if I have an emergency?", "Life happens. In case of an emergency, you can pause your plan and pick up where you left off."],
+  ["Is the coach certified?", "Yes. Sheraz is a two-time powerlifting champion with 8 years of coaching experience. He is certified in fitness, nutrition, training and supplements. You can view all 6 certificates in the Coach section."],
+  ["When are the calls?", "Every day between 6 and 9 pm, Pakistan time. You pick the time that suits you when you book."],
   ["Is this for women too?", "Yes. Coaching is for both men and women, and every plan is built around your body and your goal."],
   ["How soon will I see results?", "Most clients see a difference in the first month. Shehryar lost 9 kg in 23 days, and Waqas lost 9 kg in 30 days. Results vary from person to person."],
   ["Will I have to give up the food I love?", "No. Burgers, biryani, pizza and desi food can all fit your plan. We adjust portions and macros so you can enjoy your food and still get results."],
   ["Is the coaching online?", "Yes. Everything happens on WhatsApp, so you can join from anywhere in Pakistan or abroad."],
   ["Do I need a gym?", "No. Tell us on the call whether you train at home or at a gym. Your plan is built around the equipment you have."],
-  ["How do I pay?", "By bank transfer, JazzCash or Easypaisa. If you decide to join after the call, we send you a private payment link."],
   ["I have an injury or a health condition. Can I join?", "Mention it when you book and check with your doctor first. We'll tell you on the call if coaching isn't the right fit."],
 ];
 
