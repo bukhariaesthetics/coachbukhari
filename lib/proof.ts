@@ -53,17 +53,17 @@ export const REVIEWS: ProofReview[] = [
 
 export type ProofPhoto = { id: string; caption?: string };
 export const TRANSFORMATIONS: ProofPhoto[] = [
-  { id: "f85aa0ca", caption: "110 kg → 90 kg" },
-  { id: "a6487c1e" }, { id: "855969ce" }, { id: "915f4a35" }, { id: "27e9d673" }, { id: "47001cc1" },
-  { id: "61a0e2d7", caption: "Day 1 → Day 30" }, { id: "a25eed13" }, { id: "282b398e" }, { id: "79f7affc" }, { id: "4ac1d5bd" },
-  { id: "2705c7df" }, { id: "6b091805" }, { id: "1bdd985d", caption: "78 kg → 69 kg" }, { id: "520184e7" },
-  { id: "b26a1646" }, { id: "a31fa5d8" }, { id: "a617aa9e" }, { id: "474c1f0f" }, { id: "689e9665" },
+  { id: "f85aa0ca" },
+  { id: "855969ce" }, { id: "915f4a35" }, { id: "27e9d673" },
+  { id: "61a0e2d7" }, { id: "a25eed13" }, { id: "79f7affc" },
+  { id: "2705c7df" }, { id: "6b091805" }, { id: "1bdd985d" },
+  { id: "a31fa5d8" }, { id: "a617aa9e" }, { id: "474c1f0f" }, { id: "689e9665" },
   { id: "634bbab6" }, { id: "cd243d4a" }, { id: "3ea84557" }, { id: "02877fda" }, { id: "4f6a29e1" },
-  { id: "ecc45e0f", caption: "15 Sep → 23 Nov 2025" }, { id: "9d4b6ec5" }, { id: "e6216bc2" }, { id: "2328d891" },
+  { id: "ecc45e0f" }, { id: "9d4b6ec5" }, { id: "e6216bc2" }, { id: "2328d891" },
   { id: "f4a71bf0" }, { id: "861746e3" }, { id: "9dd49293" }, { id: "26721298" }, { id: "de2b52eb" },
   { id: "2b663187" }, { id: "4310e878" }, { id: "ce3e1544" }, { id: "9228d1e1" }, { id: "4024e53c" },
-  { id: "41fd2f11" }, { id: "c6077d3c", caption: "15 Sep → 23 Nov 2025" }, { id: "e3eeb5cb" }, { id: "1c921a57" },
-  { id: "ce841756" }, { id: "fa910017" }, { id: "6c185ca4", caption: "Day 1 → week 3 → week 6" },
+  { id: "41fd2f11" }, { id: "c6077d3c" }, { id: "e3eeb5cb" }, { id: "1c921a57" },
+  { id: "ce841756" }, { id: "fa910017" }, { id: "6c185ca4" },
 ];
 
 export const shot = (id: string) => `/proof/s-${id}.webp`;
