@@ -30,14 +30,22 @@ export function useLightbox() {
       </>}
     </div>
   ) : null;
-  return { open, box };
+  return { open, box, isOpen: i >= 0 };
 }
 
 const TABS = ["Before & after", "Results", "Reviews"] as const;
 
 export default function Proof() {
-  const { open, box } = useLightbox();
+  const { open, box, isOpen } = useLightbox();
   const [tab, setTab] = useState(0);
+  const [grid, setGrid] = useState(false);
+  useEffect(() => {
+    if (!grid) return;
+    const k = (e: KeyboardEvent) => { if (e.key === "Escape" && !isOpen) setGrid(false); };
+    document.addEventListener("keydown", k);
+    document.documentElement.style.overflow = "hidden";
+    return () => { document.removeEventListener("keydown", k); document.documentElement.style.overflow = ""; };
+  }, [grid, isOpen]);
   const row = useRef<HTMLDivElement>(null);
   useEffect(() => { row.current?.scrollTo({ left: 0 }); }, [tab]);
   const slide = (d: number) => { const r = row.current; if (r) r.scrollBy({ left: d * r.clientWidth * 0.8, behavior: "smooth" }); };
@@ -92,9 +100,26 @@ export default function Proof() {
       <div className="phint">
         <span className="parrows"><button aria-label="Previous" onClick={() => slide(-1)}>‹</button><button aria-label="Next" onClick={() => slide(1)}>›</button></span>
         <span className="fine">Swipe for more</span>
-        <button className="btn quiet" onClick={() => open(all, 0)}>See all {counts[tab]}</button>
+        <button className="btn quiet" onClick={() => setGrid(true)}>See all {counts[tab]}</button>
       </div>
       <p className="fine pnote">Real screenshots, shared with each client&apos;s permission. Tap any one to read it full size. Results vary from person to person.</p>
+      {grid && (
+        <div className="gall" role="dialog" aria-modal="true" aria-label={`All ${TABS[tab]}`}>
+          <div className="gallbar">
+            <div className="ptabs">{TABS.map((t, i) => <button key={t} className={i === tab ? "on" : ""} onClick={() => setTab(i)}>{t}</button>)}</div>
+            <button className="gallx" aria-label="Close" onClick={() => setGrid(false)}>×</button>
+          </div>
+          <p className="gallcount">{all.length} {tab === 0 ? "before and after photos" : "screenshots"} · tap any one to enlarge</p>
+          <div className={tab === 0 ? "gallgrid photos" : "gallgrid shots"}>
+            {all.map((x, k) => (
+              <button key={x.src + k} onClick={() => open(all, k)} aria-label={`Open ${x.caption}`}>
+                <img src={x.src} alt={x.caption} loading="lazy" />
+                {tab !== 0 && <span>{x.caption}</span>}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
       {box}
     </>
   );

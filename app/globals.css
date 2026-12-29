@@ -440,3 +440,17 @@ fieldset { border:0; padding:0; min-width:0; } legend { font-weight:600; font-si
   .vsrow > * { padding:.9rem .85rem; } .vshead span { padding:.75rem .85rem; font-size:.66rem; letter-spacing:.04em; }
   .vsbad b { font-size:.9rem; } .vsbad p { font-size:.8rem; } .vsgood p { font-size:.84rem; }
 }
+
+/* "See all": every photo at once */
+.gall { position:fixed; inset:0; z-index:70; background:var(--light); overflow-y:auto; padding:0 1.25rem 2.5rem; overscroll-behavior:contain; }
+.gallbar { position:sticky; top:0; z-index:1; display:flex; align-items:center; gap:.8rem; padding:.8rem 0; background:inherit; }
+.gallbar .ptabs { margin:0; flex:1; max-width:520px; }
+.gallx { margin-left:auto; width:44px; height:44px; flex:none; border-radius:50%; border:1px solid var(--line); background:#fff; font-size:1.6rem; line-height:1; cursor:pointer; color:var(--ink); }
+.gallcount { font-size:.82rem; color:var(--mute); margin:.2rem 0 .9rem; }
+.gallgrid { columns:4 220px; column-gap:.8rem; max-width:1200px; }
+.gallgrid button { display:block; width:100%; margin:0 0 .8rem; padding:0; border:1px solid var(--line); border-radius:14px; overflow:hidden; background:#fff; cursor:zoom-in; break-inside:avoid; text-align:left; font:inherit; color:inherit; }
+.gallgrid img { width:100%; display:block; }
+.gallgrid.photos button { background:#111; border:0; }
+.gallgrid span { display:block; padding:.55rem .7rem; font-size:.78rem; font-weight:600; color:var(--mute); border-top:1px solid var(--line); }
+@media (max-width:560px) { .gall { padding:0 .75rem 2rem; } .gallgrid { columns:2; column-gap:.5rem; } .gallgrid button { margin-bottom:.5rem; border-radius:10px; } .gallbar .ptabs button { font-size:.74rem; } }
+.gallbar, .gallcount, .gallgrid { max-width:1200px; margin-left:auto; margin-right:auto; }
