@@ -378,3 +378,4 @@ fieldset { border:0; padding:0; min-width:0; } legend { font-weight:600; font-si
   .sysph { display:none; } .sysph.on { display:flex; }
   .sysfoot { flex-direction:column; align-items:stretch; text-align:center; } .sysfoot .btn { justify-content:center; }
 }
+.faqmore { display:flex; flex-wrap:wrap; gap:.8rem 1.2rem; align-items:center; justify-content:center; margin-top:1.8rem; } .faqmore p { margin:0; font-weight:700; }

@@ -197,6 +197,7 @@ export default async function Home() {
           <Eyebrow>Before you ask</Eyebrow>
           <Title a="Questions," b="answered." />
           <div className="faq">{FAQ.map(([q, a]) => <details key={q}><summary>{q}</summary><p>{a}</p></details>)}</div>
+          {s.whatsapp && <div className="faqmore"><p>Still have a question?</p><a href={waLink(s.whatsapp, "Hi, I have a question about coaching.")} className="btn green">Ask on WhatsApp</a></div>}
         </div>
       </section>
 
