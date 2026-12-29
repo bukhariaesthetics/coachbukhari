@@ -1,12 +1,35 @@
 "use client";
 import { useState } from "react";
+import type { Meal } from "@/lib/meals";
 
 export type PlanOption = { id: string; duration: string; price: number; months: number; featured: boolean };
 export type Plan = { name: string; tagline: string; features: { title: string; desc: string; bonus: boolean }[]; outcomes: string[]; options: PlanOption[] };
 
 const pkr = (n: number) => `PKR ${n.toLocaleString("en-US")}`;
 
-export default function Pricing({ plans, children }: { plans: Plan[]; children?: React.ReactNode }) {
+function Meals({ meals, plan }: { meals: Meal[]; plan: string }) {
+  const [n, setN] = useState(8);
+  return (
+    <div className="meals">
+      <div className="mhead"><h3 className="cond">What you&apos;ll eat on {plan}</h3><p>Real dishes from client meal plans, with the macros for each plate.</p></div>
+      <div className="mgrid">
+        {meals.slice(0, n).map((x) => (
+          <figure key={x.id} className="meal">
+            <img src={`/meals/${x.id}.webp`} alt={x.name} width={640} height={640} loading="lazy" />
+            <figcaption>
+              <b>{x.name}</b>
+              <span className="kcal cond">{x.kcal}<small> kcal</small></span>
+              <span className="mac"><i>P {x.p}g</i><i>C {x.c}g</i><i>F {x.f}g</i></span>
+            </figcaption>
+          </figure>
+        ))}
+      </div>
+      {n < meals.length && <div className="more"><button className="btn quiet" onClick={() => setN(meals.length)}>See all {meals.length} dishes</button></div>}
+    </div>
+  );
+}
+
+export default function Pricing({ plans, meals = [], mealsFor, children }: { plans: Plan[]; meals?: Meal[]; mealsFor?: string; children?: React.ReactNode }) {
   // Open on the most complete plan; cheaper plans get a nudge towards it.
   const top = plans.reduce((b, p, i) => (Math.max(...p.options.map((o) => o.price)) > Math.max(...plans[b].options.map((o) => o.price)) ? i : b), 0);
   const [pi, setPi] = useState(top);
@@ -57,6 +80,7 @@ export default function Pricing({ plans, children }: { plans: Plan[]; children?:
           {children}
         </div>
       </div>
+      {meals.length > 0 && plan.name === mealsFor && <Meals meals={meals} plan={plan.name} />}
     </>
   );
 }

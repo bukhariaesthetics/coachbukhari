@@ -8,6 +8,7 @@ import { fmtDay, fmtPkr, fmtTime } from "@/lib/slots";
 import { parseVideo } from "@/lib/video";
 import Proof from "@/components/proof";
 import Pricing, { type Plan } from "@/components/pricing";
+import { MEALS } from "@/lib/meals";
 import { RESULTS as PROOF } from "@/lib/proof";
 
 export const dynamic = "force-dynamic";
@@ -180,7 +181,7 @@ export default async function Home() {
           <div className="wrap">
             <Eyebrow>Pricing</Eyebrow>
             {plans.length === 1 ? <Title a={`${plans[0].name}.`} b={plans[0].tagline || "Everything you need."} /> : <Title a="Choose your plan." b="Start with a free call." />}
-            <Pricing plans={plans}><Spots left={s.spots_left} total={s.spots_total} light /></Pricing>
+            <Pricing plans={plans} meals={MEALS} mealsFor={plans.find((p) => /hybrid/i.test(p.name))?.name}><Spots left={s.spots_left} total={s.spots_total} light /></Pricing>
           </div>
         </section>
       )}
