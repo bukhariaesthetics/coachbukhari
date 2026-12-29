@@ -332,3 +332,5 @@ fieldset { border:0; padding:0; min-width:0; } legend { font-weight:600; font-si
 .save { display:inline-block; background:#e8f7ee; color:#11743c; font-weight:800; font-size:.88rem; padding:.35rem .8rem; border-radius:999px; margin:.2rem 0 .6rem; }
 .paynote { margin-top:.7rem; text-align:center; }
 @media (max-width:560px) { .durs button { padding:.95rem .3rem .7rem; } .durs button span { font-size:.72rem; } }
+.upsell { margin:.4rem 0 1.2rem; padding:1rem 1.1rem; border-radius:14px; background:rgba(0,113,227,.1); border:1px solid rgba(41,151,255,.35); color:var(--dtext); font-size:.92rem; }
+.upsell button { background:none; border:0; padding:0; font:inherit; font-weight:800; color:var(--mango2); cursor:pointer; text-decoration:underline; text-underline-offset:3px; }

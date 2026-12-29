@@ -7,11 +7,12 @@ export type Plan = { name: string; tagline: string; features: { title: string; d
 const pkr = (n: number) => `PKR ${n.toLocaleString("en-US")}`;
 
 export default function Pricing({ plans, children }: { plans: Plan[]; children?: React.ReactNode }) {
-  const [pi, setPi] = useState(0);
+  // Open on the most complete plan; cheaper plans get a nudge towards it.
+  const top = plans.reduce((b, p, i) => (Math.max(...p.options.map((o) => o.price)) > Math.max(...plans[b].options.map((o) => o.price)) ? i : b), 0);
+  const [pi, setPi] = useState(top);
   const plan = plans[pi];
-  const start = Math.max(0, plan.options.findIndex((o) => o.featured));
   const [oi, setOi] = useState<number[]>(plans.map((p) => Math.max(0, p.options.findIndex((o) => o.featured))));
-  const sel = plan.options[oi[pi] ?? start] ?? plan.options[0];
+  const sel = plan.options[oi[pi]] ?? plan.options[0];
   // Savings against paying the shortest plan month by month.
   const base = [...plan.options].sort((a, b) => a.months - b.months)[0];
   const perMonth = base && base.months ? base.price / base.months : 0;
@@ -33,6 +34,7 @@ export default function Pricing({ plans, children }: { plans: Plan[]; children?:
               <div><h3>{x.title}{x.bonus && <em>Bonus</em>}</h3>{x.desc && <p>{x.desc}</p>}</div>
             </div>
           ))}
+          {pi !== top && <p className="upsell">Want daily check-ins and 24/7 support? <button onClick={() => setPi(top)}>Upgrade to {plans[top].name} →</button></p>}
         </div>
         <div className="total">
           <small>Choose your length</small>
