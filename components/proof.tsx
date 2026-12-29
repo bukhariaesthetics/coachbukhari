@@ -1,5 +1,5 @@
 "use client";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { KG_LOST, RESULTS, REVIEWS, TRANSFORMATIONS, photo, shot } from "@/lib/proof";
 
 type Slide = { src: string; caption: string };
@@ -33,22 +33,22 @@ function useLightbox() {
   return { open, box };
 }
 
-function More({ shown, total, step, set, label }: { shown: number; total: number; step: number; set: (n: number) => void; label: string }) {
-  if (shown >= total) return null;
-  return <div className="more"><button className="btn quiet" onClick={() => set(Math.min(total, shown + step))}>See {Math.min(step, total - shown)} more {label}</button><p className="fine">{shown} of {total} shown</p></div>;
-}
+const TABS = ["Before & after", "Results", "Reviews"] as const;
 
 export default function Proof() {
   const { open, box } = useLightbox();
-  const [tN, setTN] = useState(8);
-  const [rN, setRN] = useState(9);
-  const [vN, setVN] = useState(6);
+  const [tab, setTab] = useState(0);
+  const row = useRef<HTMLDivElement>(null);
+  useEffect(() => { row.current?.scrollTo({ left: 0 }); }, [tab]);
+  const slide = (d: number) => { const r = row.current; if (r) r.scrollBy({ left: d * r.clientWidth * 0.8, behavior: "smooth" }); };
 
   const tSlides = TRANSFORMATIONS.map((t) => ({ src: photo(t.id), caption: t.caption ? `Client transformation · ${t.caption}` : "Client transformation" }));
   const rSlides = RESULTS.flatMap((r) => r.shots.map((s) => ({ src: shot(s), caption: `${r.name} · ${r.outcome}` })));
   const rStart = RESULTS.map((_, k) => RESULTS.slice(0, k).reduce((a, r) => a + r.shots.length, 0));
   const vSlides = REVIEWS.flatMap((r) => r.shots.map((s) => ({ src: shot(s), caption: `${r.name} · ${r.note}` })));
   const vStart = REVIEWS.map((_, k) => REVIEWS.slice(0, k).reduce((a, r) => a + r.shots.length, 0));
+  const counts = [TRANSFORMATIONS.length, RESULTS.length, REVIEWS.length];
+  const all = [tSlides, rSlides, vSlides][tab];
 
   return (
     <>
@@ -58,20 +58,17 @@ export default function Proof() {
         <p><b className="cond grad">{RESULTS.length + REVIEWS.length}</b><span>clients in their own words</span></p>
       </div>
 
-      <h3 className="psub">Before and after</h3>
-      <div className="tgal">
-        {TRANSFORMATIONS.slice(0, tN).map((t, k) => (
+      <div className="ptabs" role="tablist" aria-label="Client proof">
+        {TABS.map((t, i) => <button key={t} role="tab" aria-selected={i === tab} className={i === tab ? "on" : ""} onClick={() => setTab(i)}>{t}</button>)}
+      </div>
+
+      <div className="prow" ref={row} key={tab}>
+        {tab === 0 && TRANSFORMATIONS.map((t, k) => (
           <button key={t.id} className="tph" onClick={() => open(tSlides, k)} aria-label={`Open transformation ${k + 1}`}>
             <img src={photo(t.id)} alt={tSlides[k].caption} loading="lazy" />
-            {t.caption && <span>{t.caption}</span>}
           </button>
         ))}
-      </div>
-      <More shown={tN} total={TRANSFORMATIONS.length} step={12} set={setTN} label="transformations" />
-
-      <h3 className="psub">Results, straight from the chat</h3>
-      <div className="rgrid">
-        {RESULTS.slice(0, rN).map((r, k) => (
+        {tab === 1 && RESULTS.map((r, k) => (
           <article key={r.name} className="rcard">
             <button className="rshot" onClick={() => open(rSlides, rStart[k])} aria-label={`Read ${r.name}'s messages`}>
               <img src={shot(r.shots[0])} alt={`${r.name}'s message`} loading="lazy" />
@@ -85,19 +82,18 @@ export default function Proof() {
             </div>
           </article>
         ))}
-      </div>
-      <More shown={rN} total={RESULTS.length} step={9} set={setRN} label="results" />
-
-      <h3 className="psub">What clients say</h3>
-      <div className="vwall">
-        {REVIEWS.slice(0, vN).map((r, k) => (
+        {tab === 2 && REVIEWS.map((r, k) => (
           <button key={r.name} className="vcardp" onClick={() => open(vSlides, vStart[k])} aria-label={`Read ${r.name}'s review`}>
             <img src={shot(r.shots[0])} alt={`${r.name}'s review`} loading="lazy" />
             <span><b>{r.name}</b>{r.note}</span>
           </button>
         ))}
       </div>
-      <More shown={vN} total={REVIEWS.length} step={6} set={setVN} label="reviews" />
+      <div className="phint">
+        <span className="parrows"><button aria-label="Previous" onClick={() => slide(-1)}>‹</button><button aria-label="Next" onClick={() => slide(1)}>›</button></span>
+        <span className="fine">Swipe for more</span>
+        <button className="btn quiet" onClick={() => open(all, 0)}>See all {counts[tab]}</button>
+      </div>
       <p className="fine pnote">Real screenshots, shared with each client&apos;s permission. Tap any one to read it full size. Results vary from person to person.</p>
       {box}
     </>
