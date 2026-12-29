@@ -8,6 +8,7 @@ import { fmtDay, fmtPkr, fmtTime } from "@/lib/slots";
 import { parseVideo } from "@/lib/video";
 import Proof from "@/components/proof";
 import Phases from "@/components/phases";
+import Certs from "@/components/certs";
 import { KG_LOST, TRANSFORMATIONS, photo } from "@/lib/proof";
 import Pricing, { type Plan } from "@/components/pricing";
 import { MEALS } from "@/lib/meals";
@@ -180,6 +181,7 @@ export default async function Home() {
             <Eyebrow>You're not doing this alone</Eyebrow>
             <Title a={s.coach_name} b="works with you personally." />
             {s.coach_bio && <p className="lede pre">{s.coach_bio}</p>}
+            <Certs />
             <div className="msteps">{STEPS.map((x) => <div key={x.word}><small>{x.label}</small><b className="cond">{x.word}</b><p>{x.text}</p></div>)}</div>
             {s.coach_quote && <p className="quote">&ldquo;{s.coach_quote}&rdquo;</p>}
           </div>

@@ -4,7 +4,7 @@ import { KG_LOST, RESULTS, REVIEWS, TRANSFORMATIONS, photo, shot } from "@/lib/p
 
 type Slide = { src: string; caption: string };
 
-function useLightbox() {
+export function useLightbox() {
   const [set, setSet] = useState<Slide[]>([]);
   const [i, setI] = useState(-1);
   const open = useCallback((s: Slide[], at: number) => { setSet(s); setI(at); }, []);
