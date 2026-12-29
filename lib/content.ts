@@ -1,11 +1,12 @@
 // Sales page copy. Edit here to change wording; layout follows the reference funnel.
 
-export const INSIDE = [
-  { icon: "user", big: "1:1", text: "A personal coach, not a group chat" },
-  { icon: "food", big: "Desi", text: "Diet built on your home food" },
-  { icon: "dumbbell", big: "Home", text: "Train at home or in a gym" },
-  { icon: "check", big: "Weekly", text: "Check-ins and plan updates" },
-  { icon: "chat", big: "Direct", text: "WhatsApp access to your coach" },
+export const INSIDE: { icon: string; big: string; text: string; href?: string }[] = [
+  { icon: "trend", big: "{kg}+ kg", text: "Lost by the clients you'll see below", href: "#results" },
+  { icon: "user", big: "1:1", text: "Your own coach, not a group chat" },
+  { icon: "food", big: "{dishes} dishes", text: "Burgers, biryani, pizza. Macros counted", href: "#pricing" },
+  { icon: "check", big: "Daily", text: "Check-ins and motivation on Hybrid", href: "#pricing" },
+  { icon: "clock", big: "24/7", text: "WhatsApp support on Hybrid", href: "#pricing" },
+  { icon: "dumbbell", big: "Home", text: "Or gym. Built for your equipment" },
 ];
 
 export const PROBLEMS = [

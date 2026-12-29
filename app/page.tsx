@@ -7,6 +7,7 @@ import { db, getSettings, getSlots, isLive, mediaUrl, must, type Package, type R
 import { fmtDay, fmtPkr, fmtTime } from "@/lib/slots";
 import { parseVideo } from "@/lib/video";
 import Proof from "@/components/proof";
+import { KG_LOST } from "@/lib/proof";
 import Pricing, { type Plan } from "@/components/pricing";
 import { MEALS } from "@/lib/meals";
 import { RESULTS as PROOF } from "@/lib/proof";
@@ -91,7 +92,12 @@ export default async function Home() {
       <section className="sec">
         <div className="wrap">
           <Eyebrow>What you get</Eyebrow>
-          <div className="inside">{INSIDE.map((x) => <div key={x.big} className="card"><span className="ic"><Icon name={x.icon} /></span><b className="cond">{x.big}</b><p>{x.text}</p></div>)}</div>
+          <Title a="Everything you need." b="Nothing you'll hate." />
+          <div className="inside">{INSIDE.map((x) => {
+            const big = x.big.replace("{kg}", String(KG_LOST)).replace("{dishes}", String(MEALS.length));
+            const body = <><span className="ic"><Icon name={x.icon} /></span><b className="cond">{big}</b><p>{x.text}</p></>;
+            return x.href ? <a key={x.icon} href={x.href} className="card">{body}</a> : <div key={x.icon} className="card">{body}</div>;
+          })}</div>
         </div>
       </section>
 
