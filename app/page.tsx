@@ -157,7 +157,7 @@ export default async function Home() {
 
       <section id="coach" className="sec dark">
         <div className="wrap mentor">
-          {s.coach_photo ? <img src={mediaUrl(s.coach_photo)} alt={s.coach_name} className="mphoto" /> : <div className="mphoto blank">Coach photo</div>}
+          <img src="/coach.webp" alt={s.coach_name} className="mphoto" width={900} height={956} loading="lazy" />
           <div>
             <Eyebrow>You're not doing this alone</Eyebrow>
             <Title a={s.coach_name} b="works with you personally." />
