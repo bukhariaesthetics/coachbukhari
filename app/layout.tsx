@@ -11,7 +11,7 @@ export const metadata: Metadata = {
   description: "One-on-one online fitness coaching for men and women in Pakistan. Watch the video and book a free call.",
   robots: isLive() ? undefined : { index: false },
 };
-export const viewport: Viewport = { themeColor: "#10382e" };
+export const viewport: Viewport = { themeColor: "#0e0e0e" };
 
 export default function Layout({ children }: { children: ReactNode }) {
   return <html lang="en" className={archivo.variable}><body>{children}</body></html>;
