@@ -12,9 +12,9 @@ function Meals({ meals, plan }: { meals: Meal[]; plan: string }) {
   return (
     <div className="meals">
       <div className="mhead"><h3 className="cond">What you&apos;ll eat on {plan}</h3><p>Real dishes from client meal plans, with the macros for each plate.</p></div>
-      <div className="mgrid">
-        {meals.slice(0, n).map((x) => (
-          <figure key={x.id} className="meal">
+      <div className="mgrid mrow">
+        {meals.map((x, i) => (
+          <figure key={x.id} className={i < n ? "meal" : "meal rest"}>
             <img src={`/meals/${x.id}.webp`} alt={x.name} width={640} height={640} loading="lazy" />
             <figcaption>
               <b>{x.name}</b>
@@ -25,6 +25,7 @@ function Meals({ meals, plan }: { meals: Meal[]; plan: string }) {
         ))}
       </div>
       {n < meals.length && <div className="more"><button className="btn quiet" onClick={() => setN(meals.length)}>See all {meals.length} dishes</button></div>}
+      <p className="fine mswipe">Swipe to see all {meals.length} dishes →</p>
     </div>
   );
 }
@@ -77,6 +78,7 @@ export default function Pricing({ plans, meals = [], mealsFor, children }: { pla
           {plan.outcomes.length > 0 && <ul className="ticks">{plan.outcomes.map((o) => <li key={o}>{o}</li>)}</ul>}
           <a href="/book" className="btn wide">Book your free call</a>
           <p className="fine paynote">Start with a free call. You only pay once you&apos;ve spoken with the coach and are sure.</p>
+          <p className="paywith"><span>Pay by</span><i>Bank transfer</i><i>JazzCash</i><i>Easypaisa</i></p>
           {children}
         </div>
       </div>
