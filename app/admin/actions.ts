@@ -33,10 +33,10 @@ export async function setStatus(f: FormData) {
 export async function requestPayment(f: FormData) {
   await requireAdmin();
   const c = db();
-  const p = must(await c.from("packages").select("id, name, price_pkr").eq("id", str(f, "package_id")).single());
+  const p = must(await c.from("packages").select("id, name, duration, price_pkr").eq("id", str(f, "package_id")).single());
   if (!p.price_pkr) throw new Error("Set a price for this package first.");
   ok(await c.from("bookings").update({
-    package_id: p.id, package_name: p.name, amount_pkr: p.price_pkr, payment_status: "requested",
+    package_id: p.id, package_name: p.duration ? `${p.name} (${p.duration})` : p.name, amount_pkr: p.price_pkr, payment_status: "requested",
   }).eq("id", str(f, "id")).in("payment_status", ["none", "requested", "rejected"]));
   revalidatePath("/admin/calls");
 }

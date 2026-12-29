@@ -314,3 +314,21 @@ fieldset { border:0; padding:0; min-width:0; } legend { font-weight:600; font-si
   .rgrid { grid-template-columns:1fr; } .tgal { columns:2; column-gap:.6rem; } .tph { margin-bottom:.6rem; }
   .lb { padding:3.5rem .6rem 4.5rem; } .lb-nav.prev, .lb-nav.next { top:auto; bottom:1rem; transform:none; } .lb-nav.prev { left:30%; } .lb-nav.next { right:30%; }
 }
+
+/* plans with lengths */
+.plantabs { display:inline-flex; gap:.3rem; padding:.3rem; border-radius:999px; background:var(--dcard); border:1px solid var(--dline); margin-top:2rem; }
+.plantabs button { border:0; background:none; color:var(--dmute); font:inherit; font-weight:700; padding:.6rem 1.3rem; border-radius:999px; cursor:pointer; }
+.plantabs button.on { background:var(--mango); color:#fff; }
+.planhead { display:grid; gap:.2rem; padding:1.2rem 0 1.2rem; border-bottom:1px solid var(--dline); margin-bottom:.4rem; }
+.planhead b { font-size:clamp(2rem,4vw,2.8rem); color:var(--dtext); }
+.planhead span { color:var(--dmute); font-weight:600; }
+.stack-list .item:has(.inum) { justify-content:flex-start; gap:1.1rem; }
+.inum { font-size:1.6rem; background:var(--grad); -webkit-background-clip:text; background-clip:text; color:transparent; min-width:2.2rem; line-height:1.2; }
+.durs { display:grid; grid-template-columns:repeat(3,1fr); gap:.5rem; margin:.5rem 0 1.4rem; }
+.durs button { position:relative; display:grid; gap:.15rem; padding:1rem .5rem .8rem; border-radius:14px; border:1.5px solid var(--line); background:#fff; color:var(--ink); font:inherit; cursor:pointer; text-align:center; }
+.durs button b { font-size:.95rem; } .durs button span { font-size:.78rem; color:var(--soft); }
+.durs button.on { border-color:var(--mango); box-shadow:0 0 0 3px rgba(0,113,227,.15); }
+.durs button i { position:absolute; top:-.65rem; left:50%; transform:translateX(-50%); background:var(--grad); color:#fff; font-style:normal; font-size:.62rem; font-weight:800; letter-spacing:.04em; text-transform:uppercase; padding:.18rem .5rem; border-radius:999px; white-space:nowrap; }
+.save { display:inline-block; background:#e8f7ee; color:#11743c; font-weight:800; font-size:.88rem; padding:.35rem .8rem; border-radius:999px; margin:.2rem 0 .6rem; }
+.paynote { margin-top:.7rem; text-align:center; }
+@media (max-width:560px) { .durs button { padding:.95rem .3rem .7rem; } .durs button span { font-size:.72rem; } }

@@ -7,6 +7,7 @@ import { db, getSettings, getSlots, isLive, mediaUrl, must, type Package, type R
 import { fmtDay, fmtPkr, fmtTime } from "@/lib/slots";
 import { parseVideo } from "@/lib/video";
 import Proof from "@/components/proof";
+import Pricing, { type Plan } from "@/components/pricing";
 import { RESULTS as PROOF } from "@/lib/proof";
 
 export const dynamic = "force-dynamic";
@@ -40,10 +41,16 @@ export default async function Home() {
   const video = parseVideo(s.video_url);
   const ytId = video?.src.match(/embed\/([\w-]{11})/)?.[1];
   const ig = igHandle(s.instagram_url);
-  const offer = packages.find((p) => p.featured) ?? packages[0];
-  const others = packages.filter((p) => p !== offer);
-  const items = offer?.features.map(parseFeature) ?? [];
-  const total = items.length && items.every((i) => i.value) ? items.reduce((a, i) => a + i.value!, 0) : 0;
+  // Packages that share a name are one plan sold in several lengths (1, 3, 6 months...).
+  const plans: Plan[] = [];
+  for (const p of packages.filter((p) => p.price_pkr)) {
+    let g = plans.find((x) => x.name === p.name);
+    if (!g) plans.push(g = { name: p.name, tagline: p.summary, features: [], outcomes: [], options: [] });
+    if (!g.features.length && p.features.length) g.features = p.features.map(parseFeature);
+    if (!g.outcomes.length && p.outcomes.length) g.outcomes = p.outcomes;
+    g.options.push({ id: p.id, duration: p.duration, price: p.price_pkr!, months: Number(p.duration.match(/\d+/)?.[0] ?? 1), featured: p.featured });
+  }
+  plans.forEach((g) => g.options.sort((a, b) => a.months - b.months));
   const dbStats = results.filter((r) => r.stat || r.outcome).slice(0, 3);
   const stats = dbStats.length ? dbStats.map((r) => ({ key: r.id, big: r.stat || r.outcome, small: r.stat ? r.outcome || r.client_name : r.client_name }))
     : PROOF.slice(0, 3).map((r) => ({ key: r.name, big: r.stat, small: r.name }));
@@ -54,7 +61,7 @@ export default async function Home() {
     { id: "results", label: "Results" },
     { id: "program", label: "Program" },
     { id: "coach", label: "Coach" },
-    ...(offer ? [{ id: "pricing", label: "Pricing" }] : []),
+    ...(plans.length ? [{ id: "pricing", label: "Pricing" }] : []),
     { id: "faq", label: "FAQ" },
   ];
 
@@ -168,37 +175,12 @@ export default async function Home() {
         </div>
       </section>
 
-      {offer && (
+      {plans.length > 0 && (
         <section id="pricing" className="sec dark">
           <div className="wrap">
-            <Eyebrow>Everything you get</Eyebrow>
-            {total && offer.price_pkr ? <Title a={`${fmtPkr(total)} of value.`} b="A fraction of the price." /> : <Title a={`${offer.name}.`} b="Everything you need." />}
-            <div className="offer">
-              <div className="stack-list">
-                {items.length ? items.map((x) => (
-                  <div key={x.title} className="item">
-                    <div><h3>{x.title}{x.bonus && <em>Bonus</em>}</h3>{x.desc && <p>{x.desc}</p>}</div>
-                    {x.value && <div className="val"><small>Value</small><b className="cond">{fmtPkr(x.value)}</b></div>}
-                  </div>
-                )) : <div className="item"><div><h3>{offer.name}</h3><p>{offer.summary}</p></div></div>}
-              </div>
-              <div className="total">
-                {total > 0 && <><small>Total value</small><s className="cond">{fmtPkr(total)}</s></>}
-                <small>{offer.price_pkr ? "Your investment" : offer.name}</small>
-                <p className="price cond">{offer.price_pkr ? <><span>PKR</span>{offer.price_pkr.toLocaleString("en-US")}</> : "On the call"}</p>
-                {offer.duration && <p className="dur">{offer.duration}</p>}
-                {total > 0 && offer.price_pkr && offer.price_pkr < total && <p className="dur">{Math.round((offer.price_pkr / total) * 100)}% of the total value</p>}
-                {offer.outcomes.length > 0 && <ul className="ticks">{offer.outcomes.map((o) => <li key={o}>{o}</li>)}</ul>}
-                <a href="/book" className="btn wide">Book your free call</a>
-                <Spots left={s.spots_left} total={s.spots_total} light />
-              </div>
-            </div>
-            {others.length > 0 && (
-              <div className="others">
-                <h3>Other plans</h3>
-                <div>{others.map((p) => <div key={p.id} className="mini"><b>{p.name}</b>{p.summary && <p>{p.summary}</p>}<p className="cond mp">{p.price_pkr ? fmtPkr(p.price_pkr) : "On the call"}{p.duration && <span> {p.duration}</span>}</p></div>)}</div>
-              </div>
-            )}
+            <Eyebrow>Pricing</Eyebrow>
+            {plans.length === 1 ? <Title a={`${plans[0].name}.`} b={plans[0].tagline || "Everything you need."} /> : <Title a="Choose your plan." b="Start with a free call." />}
+            <Pricing plans={plans}><Spots left={s.spots_left} total={s.spots_total} light /></Pricing>
           </div>
         </section>
       )}

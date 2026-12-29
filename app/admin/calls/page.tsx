@@ -53,7 +53,7 @@ export default async function Calls() {
       {["none", "requested", "rejected"].includes(b.payment_status) && b.status !== "cancelled" && priced.length > 0 && (
         <form action={requestPayment} className="row">
           <input type="hidden" name="id" value={b.id} />
-          <select name="package_id" defaultValue={b.package_id ?? ""} required aria-label="Package"><option value="" disabled>Choose package</option>{priced.map((p) => <option key={p.id} value={p.id}>{p.name} ({fmtPkr(p.price_pkr!)})</option>)}</select>
+          <select name="package_id" defaultValue={b.package_id ?? ""} required aria-label="Package"><option value="" disabled>Choose package</option>{priced.map((p) => <option key={p.id} value={p.id}>{p.name}{p.duration && `, ${p.duration}`} ({fmtPkr(p.price_pkr!)})</option>)}</select>
           <Submit className="btn small quiet" busy="Saving">Create payment link</Submit>
         </form>
       )}

@@ -1,0 +1,60 @@
+"use client";
+import { useState } from "react";
+
+export type PlanOption = { id: string; duration: string; price: number; months: number; featured: boolean };
+export type Plan = { name: string; tagline: string; features: { title: string; desc: string; bonus: boolean }[]; outcomes: string[]; options: PlanOption[] };
+
+const pkr = (n: number) => `PKR ${n.toLocaleString("en-US")}`;
+
+export default function Pricing({ plans, children }: { plans: Plan[]; children?: React.ReactNode }) {
+  const [pi, setPi] = useState(0);
+  const plan = plans[pi];
+  const start = Math.max(0, plan.options.findIndex((o) => o.featured));
+  const [oi, setOi] = useState<number[]>(plans.map((p) => Math.max(0, p.options.findIndex((o) => o.featured))));
+  const sel = plan.options[oi[pi] ?? start] ?? plan.options[0];
+  // Savings against paying the shortest plan month by month.
+  const base = [...plan.options].sort((a, b) => a.months - b.months)[0];
+  const perMonth = base && base.months ? base.price / base.months : 0;
+  const save = (o: PlanOption) => (perMonth && o.months > base.months ? Math.round(perMonth * o.months - o.price) : 0);
+
+  return (
+    <>
+      {plans.length > 1 && (
+        <div className="plantabs" role="tablist" aria-label="Plans">
+          {plans.map((p, i) => <button key={p.name} role="tab" aria-selected={i === pi} className={i === pi ? "on" : ""} onClick={() => setPi(i)}>{p.name}</button>)}
+        </div>
+      )}
+      <div className="offer">
+        <div className="stack-list">
+          {plans.length > 1 && <p className="planhead"><b className="cond">{plan.name}</b>{plan.tagline && <span>{plan.tagline}</span>}</p>}
+          {plan.features.map((x, i) => (
+            <div key={x.title} className="item">
+              <span className="inum cond">{String(i + 1).padStart(2, "0")}</span>
+              <div><h3>{x.title}{x.bonus && <em>Bonus</em>}</h3>{x.desc && <p>{x.desc}</p>}</div>
+            </div>
+          ))}
+        </div>
+        <div className="total">
+          <small>Choose your length</small>
+          <div className="durs" role="radiogroup" aria-label="Subscription length">
+            {plan.options.map((o, i) => (
+              <button key={o.id} role="radio" aria-checked={o === sel} className={o === sel ? "on" : ""} onClick={() => setOi((a) => a.map((v, k) => (k === pi ? i : v)))}>
+                {o.featured && <i>Recommended</i>}
+                <b>{o.duration}</b>
+                <span>{pkr(o.price)}</span>
+              </button>
+            ))}
+          </div>
+          <small>Your investment</small>
+          <p className="price cond"><span>PKR</span>{sel.price.toLocaleString("en-US")}</p>
+          <p className="dur">{sel.duration}{sel.months > 1 && <> · {pkr(Math.round(sel.price / sel.months))} a month</>}</p>
+          {save(sel) > 0 && <p className="save">You save {pkr(save(sel))}</p>}
+          {plan.outcomes.length > 0 && <ul className="ticks">{plan.outcomes.map((o) => <li key={o}>{o}</li>)}</ul>}
+          <a href="/book" className="btn wide">Book your free call</a>
+          <p className="fine paynote">Start with a free call. You only pay once you&apos;ve spoken with the coach and are sure.</p>
+          {children}
+        </div>
+      </div>
+    </>
+  );
+}
