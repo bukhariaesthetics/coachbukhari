@@ -74,7 +74,7 @@ export default async function Home() {
       <section id="top" className="hero dark">
         <div className="wrap center">
           <p className="badge"><i />{badge}</p>
-          <h1 className="t1">Get in shape without giving up roti.</h1>
+          <h1 className="t1">Get in shape without giving up taste.</h1>
           <p className="sub"><span className="grad">Coaching built for desi homes</span> for men and women.</p>
           <p className="intro">One-on-one online fitness coaching with {s.coach_name}. Your food, your timings, your body. Watch the video, then book a free call.</p>
           {video ? <VideoCard src={video.src} kind={video.kind} thumb={ytId ? `https://i.ytimg.com/vi/${ytId}/hqdefault.jpg` : null} />
