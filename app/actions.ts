@@ -1,5 +1,7 @@
 "use server";
+import { after } from "next/server";
 import { redirect } from "next/navigation";
+import { alertBooked, alertNewLead, alertPayment } from "@/lib/alerts";
 import { readImage } from "@/lib/images";
 import { db, getBookingByToken, getSettings, getSlots, isLive, must, underLimit } from "@/lib/db";
 import { EXPERIENCE, GENDERS, GOALS, START } from "@/lib/options";
@@ -26,19 +28,21 @@ function readDetails(f: FormData): Details | FormState {
   return d;
 }
 
-/** Saves or refreshes a lead. A lead that has booked or paid keeps its stage. */
-async function upsertLead(d: Details, booking_id?: string) {
+/** Saves or refreshes a lead. A lead that has booked or paid keeps its stage. Returns true for a brand-new lead. */
+async function upsertLead(d: Details, booking_id?: string): Promise<boolean> {
   const c = db();
   const { source, ...rest } = d;
   const found = must(await c.from("leads").select("id, stage, source").eq("phone", d.phone).limit(1))[0];
   const stage = booking_id ? (found?.stage === "client" ? "client" : "booked") : found ? undefined : "new";
   const row = { ...rest, updated_at: new Date().toISOString(), ...(stage && { stage }), ...(booking_id && { booking_id }) };
-  if (found) must(await c.from("leads").update({ ...row, ...(!found.source && source && { source }) }).eq("id", found.id).select("id"));
-  else {
-    const r = await c.from("leads").insert({ ...row, source });
-    if (r.error?.code === "23505") return upsertLead(d, booking_id); // saved at the same moment by another request
-    must(r);
+  if (found) {
+    must(await c.from("leads").update({ ...row, ...(!found.source && source && { source }) }).eq("id", found.id).select("id"));
+    return false;
   }
+  const r = await c.from("leads").insert({ ...row, source });
+  if (r.error?.code === "23505") return upsertLead(d, booking_id); // saved at the same moment by another request
+  must(r);
+  return true;
 }
 
 /** Called when someone finishes their details, so the coach can follow up even if they never pick a time. */
@@ -47,7 +51,8 @@ export async function saveLead(f: FormData) {
   const d = readDetails(f);
   if (!d || "error" in d) return;
   if (!(await underLimit("lead", 20, 60))) return;
-  await upsertLead(d);
+  // Alert only for someone new; the booking alert covers them if they go on to book.
+  if (await upsertLead(d)) after(() => alertNewLead(d));
 }
 
 export async function book(_: FormState, f: FormData): Promise<FormState> {
@@ -76,6 +81,7 @@ export async function book(_: FormState, f: FormData): Promise<FormState> {
   if (r.error?.code === "23P01") return { error: "Someone just took that time. Please pick another.", field: "slot" };
   const created = must(r);
   try { await upsertLead(d, created.id); } catch (e) { console.error("lead not saved", e); } // the booking itself is safe
+  after(() => alertBooked(d, slot));
   redirect(`/booked/${created.token}?new=1`);
 }
 
@@ -93,5 +99,6 @@ export async function uploadProof(_: FormState, f: FormData): Promise<FormState>
   // The status check stops an upload from overwriting a payment approved in the meantime.
   must(await c.from("bookings").update({ proof_path: path, payment_status: "submitted" })
     .eq("id", b.id).in("payment_status", ["requested", "submitted", "rejected"]).select("id"));
+  after(() => alertPayment(b, b.package_name ?? ""));
   redirect(`/pay/${b.token}`);
 }

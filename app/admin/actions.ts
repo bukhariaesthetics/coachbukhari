@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { endSession, credentialsMatch, requireAdmin, startSession } from "@/lib/auth";
 import { db, isLive, must, underLimit } from "@/lib/db";
 import { readImage } from "@/lib/images";
+import { sendEmail } from "@/lib/alerts";
 import { normalisePhone } from "@/lib/slots";
 import { parseVideo } from "@/lib/video";
 import type { FormState } from "../actions";
@@ -158,4 +159,11 @@ export async function deleteLead(f: FormData) {
   await requireAdmin();
   ok(await db().from("leads").delete().eq("id", str(f, "id")));
   revalidatePath("/admin/leads");
+}
+
+export async function testAlert(_: FormState): Promise<FormState & { ok?: boolean }> {
+  await requireAdmin();
+  if (!(await underLimit("alert-test", 5, 60))) return { error: "Too many test emails. Try again in an hour." };
+  const err = await sendEmail("Test: lead alerts are working", "<p style=\"font-family:Arial,sans-serif\">This is a test from your Coach Bukhari website. New leads, booked calls and payment screenshots will arrive like this.</p>");
+  return err ? { error: err } : { error: "", ok: true };
 }

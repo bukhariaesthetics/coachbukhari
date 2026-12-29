@@ -17,3 +17,10 @@ Without the Supabase variables the site runs as a preview: booking is off and se
 
 ## Commands
 `npm run dev`, `npm test`, `npm run typecheck`, `npm run build`
+
+## Lead alerts
+
+Create a free account at resend.com with the coach's email, make an API key, and add it in Vercel as
+`RESEND_API_KEY`, then redeploy. Alerts go to `ALERT_EMAIL`, or `ADMIN_EMAIL` when that is empty. Without a
+verified domain, Resend only delivers to the email the Resend account was created with. Admin, Settings has a
+"Send a test email" button.
