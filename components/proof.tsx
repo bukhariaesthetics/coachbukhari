@@ -105,18 +105,36 @@ export default function Proof() {
       <p className="fine pnote">Real screenshots, shared with each client&apos;s permission. Tap any one to read it full size. Results vary from person to person.</p>
       {grid && (
         <div className="gall" role="dialog" aria-modal="true" aria-label={`All ${TABS[tab]}`}>
-          <div className="gallbar">
-            <div className="ptabs">{TABS.map((t, i) => <button key={t} className={i === tab ? "on" : ""} onClick={() => setTab(i)}>{t}</button>)}</div>
-            <button className="gallx" aria-label="Close" onClick={() => setGrid(false)}>×</button>
+          <header className="gallhead">
+            <div className="gallwrap gallrow">
+              <div>
+                <p className="galleye">Client proof</p>
+                <h2 className="cond">{counts[tab]} {["before & afters", "client results", "client reviews"][tab]}</h2>
+              </div>
+              <button className="gallx" aria-label="Close gallery" onClick={() => setGrid(false)}>×</button>
+            </div>
+            <div className="gallwrap">
+              <div className="galltabs" role="tablist">
+                {TABS.map((t, i) => <button key={t} role="tab" aria-selected={i === tab} className={i === tab ? "on" : ""} onClick={() => setTab(i)}>{t}<span>{counts[i]}</span></button>)}
+              </div>
+            </div>
+          </header>
+          <div className="gallwrap">
+            <div className={tab === 0 ? "gallgrid photos" : "gallgrid shots"} key={tab}>
+              {all.map((x, k) => {
+                const [who, what] = x.caption.split(" · ");
+                return (
+                  <button key={x.src + k} className="gtile" style={{ animationDelay: `${Math.min(k, 12) * 30}ms` }} onClick={() => open(all, k)} aria-label={`Enlarge: ${x.caption}`}>
+                    <span className="gimg"><img src={x.src} alt={x.caption} loading="lazy" /></span>
+                    {tab !== 0 && <span className="gcap"><b>{who}</b>{what && <small>{what}</small>}</span>}
+                  </button>
+                );
+              })}
+            </div>
+            <p className="gallnote">Real photos and screenshots, shared with each client&apos;s permission. Results vary from person to person.</p>
           </div>
-          <p className="gallcount">{all.length} {tab === 0 ? "before and after photos" : "screenshots"} · tap any one to enlarge</p>
-          <div className={tab === 0 ? "gallgrid photos" : "gallgrid shots"}>
-            {all.map((x, k) => (
-              <button key={x.src + k} onClick={() => open(all, k)} aria-label={`Open ${x.caption}`}>
-                <img src={x.src} alt={x.caption} loading="lazy" />
-                {tab !== 0 && <span>{x.caption}</span>}
-              </button>
-            ))}
+          <div className="gallcta">
+            <div className="gallwrap gallrow"><p><b>Ready to be next?</b><span>Start with a free 30-minute call.</span></p><a href="/book" className="btn">Book your free call</a></div>
           </div>
         </div>
       )}
