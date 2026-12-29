@@ -177,6 +177,7 @@ export default async function Home() {
           <div>
             <Eyebrow>You're not doing this alone</Eyebrow>
             <Title a={s.coach_name} b="works with you personally." />
+            <div className="cstats"><p><b className="cond grad">8+ years</b><span>coaching experience</span></p><p><b className="cond grad">2,000+</b><span>people coached worldwide</span></p></div>
             {s.coach_bio && <p className="lede pre">{s.coach_bio}</p>}
             <Certs />
             <div className="msteps">{STEPS.map((x) => <div key={x.word}><small>{x.label}</small><b className="cond">{x.word}</b><p>{x.text}</p></div>)}</div>

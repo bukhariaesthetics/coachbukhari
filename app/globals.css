@@ -406,3 +406,7 @@ fieldset { border:0; padding:0; min-width:0; } legend { font-weight:600; font-si
 .cert b { font-size:.8rem; line-height:1.25; padding:0 .25rem; }
 .cert small { font-size:.7rem; color:var(--dmute); padding:0 .25rem; }
 @media (max-width:820px) { .certrow { grid-auto-columns:42%; } }
+.cstats { display:grid; grid-template-columns:1fr 1fr; gap:.6rem; margin:1.2rem 0 1rem; max-width:460px; }
+.cstats p { background:var(--dcard); border:1px solid var(--dline); border-radius:16px; padding:.85rem 1rem; display:grid; gap:.1rem; }
+.cstats b { font-size:clamp(1.8rem,4vw,2.3rem); line-height:1; }
+.cstats span { font-size:.8rem; color:var(--dmute); font-weight:600; }
