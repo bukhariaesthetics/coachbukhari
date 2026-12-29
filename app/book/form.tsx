@@ -70,7 +70,7 @@ export default function BookingForm({ days, minutes, intro, note }: { days: View
         <label>City<input name="city" autoComplete="address-level2" placeholder="Lahore" required maxLength={60} /></label>
         <Choice name="gender" legend="You are" options={GENDERS} />
         <Choice name="age" legend="Your age" options={AGES} />
-        <label>Current weight <i>Optional</i><span className="unit"><input name="weight_kg" inputMode="decimal" placeholder="85" maxLength={5} /><em>kg</em></span></label>
+        <label>Current weight<span className="unit"><input name="weight_kg" inputMode="decimal" placeholder="85" required maxLength={5} /><em>kg</em></span></label>
         <Choice name="goal" legend="Your main goal" options={GOALS} />
         <Choice name="experience" legend="Your training so far" options={EXPERIENCE} />
         <Choice name="train_at" legend="Where do you train?" options={TRAIN_AT} />

@@ -29,7 +29,7 @@ function readDetails(f: FormData): Details | FormState {
     return { error: "Answer every question to continue.", field: "goal" };
   if (!AGES.includes(d.age) || !TRAIN_AT.includes(d.train_at) || !PLANS.includes(d.plan_interest))
     return { error: "Answer every question to continue.", field: "age" };
-  if (d.weight_kg && !(Number(d.weight_kg) >= 25 && Number(d.weight_kg) <= 300)) return { error: "Enter your weight in kg, like 85.", field: "weight_kg" };
+  if (!(Number(d.weight_kg) >= 25 && Number(d.weight_kg) <= 300)) return { error: "Enter your weight in kg, like 85.", field: "weight_kg" };
   return d;
 }
 
