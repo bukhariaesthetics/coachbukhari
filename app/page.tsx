@@ -2,11 +2,12 @@ import BookingForm from "./book/form";
 import { Icon } from "@/components/icons";
 import { BookingModal, Nav, VideoCard, type NavLink } from "@/components/landing";
 import { Footer, Pixel, Preview, WaFloat, igHandle, waLink } from "@/components/site";
-import { FAQ, INSIDE, NOT_FOR, PHASES, PROBLEMS, STEPS, WHO, parseFeature } from "@/lib/content";
+import { FAQ, INSIDE, NOT_FOR, PROBLEMS, STEPS, WHO, parseFeature } from "@/lib/content";
 import { db, getSettings, getSlots, isLive, mediaUrl, must, type Package, type Result } from "@/lib/db";
 import { fmtDay, fmtPkr, fmtTime } from "@/lib/slots";
 import { parseVideo } from "@/lib/video";
 import Proof from "@/components/proof";
+import Phases from "@/components/phases";
 import { KG_LOST } from "@/lib/proof";
 import Pricing, { type Plan } from "@/components/pricing";
 import { MEALS } from "@/lib/meals";
@@ -153,15 +154,9 @@ export default async function Home() {
       <section id="program" className="sec dark">
         <div className="wrap">
           <Eyebrow>The coaching system</Eyebrow>
-          <Title a="Four phases." b="In the right order." />
-          <p className="lede">You don't jump into a crash diet. You start with a plan that fits your life, then build on it.</p>
-          <div className="phases">{PHASES.map((p) => (
-            <div key={p.word} className="phase">
-              <div><small>{p.label}</small><b className="cond">{p.word}</b></div>
-              <div><h3>{p.title}</h3><p>{p.text}</p></div>
-              <div className="get"><small>You get</small><p>{p.get}</p></div>
-            </div>
-          ))}</div>
+          <Title a="Four phases." b="From day one to results you keep." />
+          <Phases dishes={MEALS.length} />
+          <div className="sysfoot"><p><b>3 months</b> takes you through Adapt. <b>6 months</b> covers all four.</p><a href="/book" className="btn">Start with a free call <Icon name="arrow" /></a></div>
         </div>
       </section>
 

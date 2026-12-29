@@ -17,10 +17,10 @@ export const PROBLEMS = [
 ];
 
 export const PHASES = [
-  { label: "Phase 1", word: "Start", title: "Your plan, built around you", text: "We look at your routine, your food and your body, then set targets you can actually hit.", get: "A diet and training plan made for your home and your timings." },
-  { label: "Phase 2", word: "Build", title: "Habits that hold", text: "Weekly check-ins, portion fixes and training progress. Small changes, every week.", get: "Visible progress and a routine that sticks." },
-  { label: "Phase 3", word: "Adapt", title: "Life happens, the plan adjusts", text: "Shaadi season, Ramzan, travel, exams. The plan changes so you don't have to stop.", get: "No more starting over every Monday." },
-  { label: "Phase 4", word: "Keep", title: "Results you keep", text: "You learn to run the plan yourself, so the results stay after coaching ends.", get: "The skills to stay in shape on your own." },
+  { word: "Start", when: "Week 1", title: "Your plan, built around you", text: "Diet and training built on your body, routine and food, with meals you actually enjoy.", stat: "{dishes}", proof: "tasty dishes, macros counted" },
+  { word: "Build", when: "Month 1", title: "First results show", text: "Check-ins (daily on Hybrid), portion fixes and training progress.", stat: "-9 kg", proof: "Shehryar, in 23 days" },
+  { word: "Adapt", when: "Months 2–3", title: "Life happens, plan adjusts", text: "Shaadi, Ramzan, travel. The plan changes so you never stop. Hybrid adds strength and 3D physique work.", stat: "-15.5 kg", proof: "Hamza Shahid, 60 days" },
+  { word: "Keep", when: "Months 4–6", title: "Results you keep", text: "You learn to run the plan yourself, so results stay after coaching ends.", stat: "-16 kg", proof: "Hamza Israr, no fatty liver" },
 ];
 
 export const WHO = [
