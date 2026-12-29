@@ -19,6 +19,7 @@ const site = () => {
 
 export type AlertPerson = {
   name: string; phone: string; city?: string; gender?: string; goal?: string; experience?: string;
+  age?: string; weight_kg?: string; train_at?: string; plan_interest?: string;
   start_when?: string; notes?: string; source?: string;
 };
 
@@ -45,7 +46,7 @@ export async function sendEmail(subject: string, html: string): Promise<string |
 function card(title: string, p: AlertPerson, extra: [string, string][] = []) {
   const digits = p.phone.replace(/\D/g, "");
   const rows: [string, string | undefined][] = [
-    ["WhatsApp", `+${digits}`], ["City", p.city], ["Gender", p.gender], ["Goal", p.goal], ["Training", p.experience],
+    ["WhatsApp", `+${digits}`], ["City", p.city], ["Gender", p.gender], ["Age", p.age], ["Weight", p.weight_kg && `${p.weight_kg} kg`], ["Goal", p.goal], ["Training", p.experience], ["Trains at", p.train_at], ["Plan interest", p.plan_interest],
     ["Wants to start", p.start_when], ["Their note", p.notes], ["Came from", p.source], ...extra,
   ];
   const admin = site() ? `${site()}/admin/leads?q=${encodeURIComponent(digits.slice(-7))}` : "";

@@ -4,12 +4,13 @@ import { redirect } from "next/navigation";
 import { alertBooked, alertNewLead, alertPayment } from "@/lib/alerts";
 import { readImage } from "@/lib/images";
 import { db, getBookingByToken, getSettings, getSlots, isLive, must, underLimit } from "@/lib/db";
-import { EXPERIENCE, GENDERS, GOALS, START } from "@/lib/options";
+import { AGES, EXPERIENCE, GENDERS, GOALS, PLANS, START, TRAIN_AT } from "@/lib/options";
 import { normalisePhone } from "@/lib/slots";
 
 export type FormState = { error: string; field?: string } | null;
 
-type Details = { name: string; phone: string; city: string; gender: string; goal: string; experience: string; start_when: string; notes: string; source: string };
+type Details = { name: string; phone: string; city: string; gender: string; goal: string; experience: string; start_when: string; notes: string; source: string;
+  age: string; weight_kg: string; train_at: string; plan_interest: string };
 const field = (f: FormData) => (k: string, max: number) => String(f.get(k) ?? "").trim().slice(0, max);
 
 function readDetails(f: FormData): Details | FormState {
@@ -18,6 +19,7 @@ function readDetails(f: FormData): Details | FormState {
   const d = {
     name: get("name", 80), phone: normalisePhone(get("phone", 30)) ?? "", city: get("city", 60), notes: get("notes", 600),
     gender: get("gender", 40), goal: get("goal", 60), experience: get("experience", 60), start_when: get("start_when", 60),
+    age: get("age", 20), weight_kg: get("weight_kg", 6).replace(/[^\d.]/g, ""), train_at: get("train_at", 40), plan_interest: get("plan_interest", 40),
     source: get("source", 80).replace(/[^\w .:/-]/g, ""),
   };
   if (d.name.length < 2) return { error: "Enter your name.", field: "name" };
@@ -25,6 +27,9 @@ function readDetails(f: FormData): Details | FormState {
   if (!d.city) return { error: "Enter your city.", field: "city" };
   if (!GENDERS.includes(d.gender) || !GOALS.includes(d.goal) || !EXPERIENCE.includes(d.experience) || !START.includes(d.start_when))
     return { error: "Answer every question to continue.", field: "goal" };
+  if (!AGES.includes(d.age) || !TRAIN_AT.includes(d.train_at) || !PLANS.includes(d.plan_interest))
+    return { error: "Answer every question to continue.", field: "age" };
+  if (d.weight_kg && !(Number(d.weight_kg) >= 25 && Number(d.weight_kg) <= 300)) return { error: "Enter your weight in kg, like 85.", field: "weight_kg" };
   return d;
 }
 
@@ -60,7 +65,7 @@ export async function book(_: FormState, f: FormData): Promise<FormState> {
   const get = field(f);
   const d = readDetails(f);
   if (!d || "error" in d) return d as FormState;
-  const { name, phone, city, gender, goal, experience, start_when, notes } = d;
+  const { name, phone, city, gender, goal, experience, start_when, notes, age, weight_kg, train_at, plan_interest } = d;
   if (!(await underLimit("book", 8, 60))) return { error: "Too many attempts. Please try again in an hour." };
 
   // Only times the server itself would offer are accepted.
@@ -76,7 +81,7 @@ export async function book(_: FormState, f: FormData): Promise<FormState> {
   const { call_minutes } = await getSettings();
   const r = await c.from("bookings").insert({
     starts_at: slot, ends_at: new Date(Date.parse(slot) + call_minutes * 60_000).toISOString(),
-    name, phone, city, gender, goal, experience, start_when, notes,
+    name, phone, city, gender, goal, experience, start_when, notes, age, weight_kg, train_at, plan_interest,
   }).select("id, token").single();
   if (r.error?.code === "23P01") return { error: "Someone just took that time. Please pick another.", field: "slot" };
   const created = must(r);

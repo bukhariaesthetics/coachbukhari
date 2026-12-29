@@ -32,7 +32,7 @@ export default async function Calls() {
   const card = (b: Booking) => (
     <article key={b.id} className="card">
       <div className="row"><b>{fmtDay(b.starts_at)}, {fmtTime(b.starts_at)}</b><span className="tag">{STATUS[b.status]}</span>{PAY[b.payment_status] && <span className="tag">{PAY[b.payment_status]}</span>}</div>
-      <p><b>{b.name}</b>, {b.city} ({b.gender})<br />{b.goal}. {b.experience}. Start: {b.start_when.toLowerCase()}.</p>
+      <p><b>{b.name}</b>, {b.city} ({b.gender}{b.age && `, ${b.age}`}{b.weight_kg && `, ${b.weight_kg} kg`})<br />{b.goal}. {b.experience}.{b.train_at && ` Trains: ${b.train_at.toLowerCase()}.`} Start: {b.start_when.toLowerCase()}.{b.plan_interest && <><br />Plan interest: <b>{b.plan_interest}</b></>}</p>
       {b.notes && <p className="pre">{b.notes}</p>}
       {b.package_name && <p>{b.package_name}: {fmtPkr(b.amount_pkr ?? 0)}</p>}
       <div className="row">

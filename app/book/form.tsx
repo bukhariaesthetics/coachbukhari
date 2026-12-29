@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { startTransition, useActionState, useEffect, useRef, useState } from "react";
-import { EXPERIENCE, GENDERS, GOALS, START } from "@/lib/options";
+import { AGES, EXPERIENCE, GENDERS, GOALS, PLANS, START, TRAIN_AT } from "@/lib/options";
 import { visitSource } from "@/lib/source";
 import { book, saveLead } from "../actions";
 
@@ -69,8 +69,12 @@ export default function BookingForm({ days, minutes, intro, note }: { days: View
         </div>
         <label>City<input name="city" autoComplete="address-level2" placeholder="Lahore" required maxLength={60} /></label>
         <Choice name="gender" legend="You are" options={GENDERS} />
+        <Choice name="age" legend="Your age" options={AGES} />
+        <label>Current weight <i>Optional</i><span className="unit"><input name="weight_kg" inputMode="decimal" placeholder="85" maxLength={5} /><em>kg</em></span></label>
         <Choice name="goal" legend="Your main goal" options={GOALS} />
         <Choice name="experience" legend="Your training so far" options={EXPERIENCE} />
+        <Choice name="train_at" legend="Where do you train?" options={TRAIN_AT} />
+        <Choice name="plan_interest" legend="Which plan interests you?" options={PLANS} />
         <Choice name="start_when" legend="When do you want to start?" options={START} />
         <label>Anything we should know? <i>Optional</i>
           <textarea name="notes" rows={2} maxLength={600} placeholder="Injuries, what you've tried before" /></label>

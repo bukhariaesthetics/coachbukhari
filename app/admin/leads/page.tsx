@@ -47,7 +47,8 @@ export default async function Leads({ searchParams }: { searchParams: Promise<{ 
             <div><b>{l.name}</b> · {l.city} · {l.gender}<br /><small>+{l.phone.replace(/^\+/, "")} · came {fmtDay(l.created_at)}, {fmtTime(l.created_at)}{l.source && ` · from ${l.source}`}</small></div>
             <span className={`tag st-${l.stage}`}>{STAGE_LABEL[l.stage]}</span>
           </div>
-          <p>{l.goal}. {l.experience}. Start: {l.start_when.toLowerCase()}.</p>
+          <p>{l.goal}. {l.experience}.{l.train_at && ` Trains: ${l.train_at.toLowerCase()}.`} Start: {l.start_when.toLowerCase()}.</p>
+          {(l.age || l.weight_kg || l.plan_interest) && <p>{[l.age && `Age ${l.age}`, l.weight_kg && `${l.weight_kg} kg`, l.plan_interest && `Plan interest: ${l.plan_interest}`].filter(Boolean).join(" · ")}</p>}
           {l.notes && <p className="pre"><i>Their note:</i> {l.notes}</p>}
           <form action={updateLead} className="lead-edit">
             <input type="hidden" name="id" value={l.id} />

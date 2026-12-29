@@ -23,6 +23,7 @@ export type Booking = {
   id: string; token: string; created_at: string; starts_at: string; ends_at: string;
   status: "booked" | "completed" | "no_show" | "cancelled";
   name: string; phone: string; city: string; gender: string; goal: string; experience: string;
+  age: string; weight_kg: string; train_at: string; plan_interest: string;
   start_when: string; notes: string; package_id: string | null; package_name: string | null;
   amount_pkr: number | null; proof_path: string | null;
   payment_status: "none" | "requested" | "submitted" | "approved" | "rejected";
@@ -97,6 +98,7 @@ export async function underLimit(action: string, max: number, minutes: number) {
 export type Lead = {
   id: string; created_at: string; updated_at: string; name: string; phone: string; city: string; gender: string;
   goal: string; experience: string; start_when: string; notes: string; source: string;
+  age: string; weight_kg: string; train_at: string; plan_interest: string;
   stage: "new" | "booked" | "contacted" | "client" | "lost"; admin_note: string; booking_id: string | null;
 };
 export const STAGE_LABEL: Record<Lead["stage"], string> = {

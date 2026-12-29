@@ -19,9 +19,9 @@ export async function GET(req: Request) {
   if (stage in STAGE_LABEL) query = query.eq("stage", stage);
   if (q) query = query.or(`name.ilike.%${q}%,phone.ilike.%${q.replace(/\D/g, "") || q}%,city.ilike.%${q}%`);
   const rows = must(await query) as Lead[];
-  const head = ["Date (Pakistan time)", "Name", "WhatsApp", "City", "Gender", "Goal", "Training", "Start", "Their note", "Source", "Stage", "Your note"];
+  const head = ["Date (Pakistan time)", "Name", "WhatsApp", "City", "Gender", "Age", "Weight (kg)", "Goal", "Training", "Trains at", "Plan interest", "Start", "Their note", "Source", "Stage", "Your note"];
   const pk = (iso: string) => new Date(Date.parse(iso) + 5 * 3_600_000).toISOString().slice(0, 16).replace("T", " ");
-  const body = rows.map((l) => [pk(l.created_at), l.name, l.phone, l.city, l.gender, l.goal, l.experience, l.start_when, l.notes, l.source, STAGE_LABEL[l.stage], l.admin_note].map(cell).join(","));
+  const body = rows.map((l) => [pk(l.created_at), l.name, l.phone, l.city, l.gender, l.age, l.weight_kg, l.goal, l.experience, l.train_at, l.plan_interest, l.start_when, l.notes, l.source, STAGE_LABEL[l.stage], l.admin_note].map(cell).join(","));
   const csv = "\uFEFF" + [head.map(cell).join(","), ...body].join("\r\n");
   return new Response(csv, {
     headers: {
