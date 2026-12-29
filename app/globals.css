@@ -39,7 +39,7 @@ button { font:inherit; color:inherit; }
 .pill { position:fixed; z-index:40; left:50%; transform:translateX(-50%); top:14px; width:min(1000px,calc(100% - 1.5rem)); display:flex; align-items:center; gap:1rem; padding:.45rem .5rem .45rem 1.25rem; border-radius:999px; background:rgba(22,22,22,.45); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); border:1px solid rgba(255,255,255,.1); color:var(--dtext); transition:top .35s, bottom .35s, width .35s; }
 .pill.docked { top:auto; bottom:14px; width:min(600px,calc(100% - 1.5rem)); background:rgba(22,22,22,.85); box-shadow:0 12px 40px -10px rgba(0,0,0,.5); }
 .brand { display:flex; align-items:center; gap:.55rem; text-decoration:none; font-weight:800; font-stretch:80%; text-transform:uppercase; letter-spacing:.06em; font-size:.95rem; white-space:nowrap; }
-.brand svg { width:20px; height:20px; color:#fff; }
+.brand .mark { width:30px; height:30px; border-radius:50%; border:1.5px solid #ffd54a; object-fit:cover; }
 .pill.docked .brand span { display:none; }
 .links { display:flex; gap:1.5rem; margin-inline:auto; font-size:.88rem; }
 .links a { text-decoration:none; opacity:.75; position:relative; } .links a:hover,.links a.on { opacity:1; }

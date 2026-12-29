@@ -6,7 +6,7 @@ import { visitSource } from "@/lib/source";
 export type NavLink = { id: string; label: string };
 
 function Logo() {
-  return <Link href="/" className="brand"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19 12 4l9 15h-5l-4-7-4 7z" fill="currentColor" /></svg><span>Coach Bukhari</span></Link>;
+  return <Link href="/" className="brand"><img src="/logo-mark.png" alt="" width={30} height={30} className="mark" /><span>Coach Bukhari</span></Link>;
 }
 
 /** Floating pill: sits at the top over the hero, then docks to the bottom with the current section marked. */
