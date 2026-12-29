@@ -1,72 +1,81 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { AdminShell } from "@/components/admin-shell";
-import { waLink } from "@/components/site";
-import { CopyButton, Submit } from "@/components/ui";
 import { requireAdmin } from "@/lib/auth";
-import { db, must, type Booking, type Package } from "@/lib/db";
+import { db, must, STAGE_LABEL, type Booking, type Lead } from "@/lib/db";
 import { fmtDay, fmtPkr, fmtTime } from "@/lib/slots";
-import { requestPayment, reviewPayment, setStatus } from "./actions";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Bookings", robots: { index: false } };
-const STATUS = { booked: "Booked", completed: "Call done", no_show: "Didn't show", cancelled: "Cancelled" };
-const PAY = { none: "", requested: "Waiting for payment", submitted: "Payment to check", approved: "Paid", rejected: "Payment rejected" };
+export const metadata: Metadata = { title: "Dashboard", robots: { index: false } };
 
-export default async function Admin() {
+const ago = (days: number) => new Date(Date.now() - days * 86_400_000).toISOString();
+const pct = (a: number, b: number) => (b ? `${Math.round((a / b) * 100)}%` : "–");
+
+export default async function Dashboard() {
   await requireAdmin();
   const c = db();
   const now = new Date().toISOString();
-  const [up, past, check, packs] = await Promise.all([
-    c.from("bookings").select("*").eq("status", "booked").gte("ends_at", now).order("starts_at").limit(200),
-    c.from("bookings").select("*").or(`status.neq.booked,ends_at.lt.${now}`).neq("payment_status", "submitted").order("starts_at", { ascending: false }).limit(100),
-    c.from("bookings").select("*").eq("payment_status", "submitted").order("starts_at"),
-    c.from("packages").select("*").not("price_pkr", "is", null).order("sort"),
+  // Up to 5,000 rows each is plenty for one coach; the numbers below are counted from these.
+  const [leads, bookings] = await Promise.all([
+    c.from("leads").select("id, created_at, name, phone, city, goal, source, stage").order("created_at", { ascending: false }).limit(5000).then((r) => must(r) as Lead[]),
+    c.from("bookings").select("id, created_at, starts_at, ends_at, status, payment_status, amount_pkr, name").limit(5000).then((r) => must(r) as Booking[]),
   ]);
-  const checks = must(check) as Booking[];
-  const priced = must(packs) as Package[];
-  const proofs = new Map(await Promise.all(checks.map(async (b) => {
-    const r = b.proof_path ? await c.storage.from("payment-proofs").createSignedUrl(b.proof_path, 600) : null;
-    return [b.id, r?.data?.signedUrl] as const;
-  })));
+  const since = (d: number) => leads.filter((l) => l.created_at >= ago(d)).length;
+  const done = bookings.filter((b) => b.status === "completed").length;
+  const noShow = bookings.filter((b) => b.status === "no_show").length;
+  const paid = bookings.filter((b) => b.payment_status === "approved");
+  const revenue = paid.reduce((s, b) => s + (b.amount_pkr ?? 0), 0);
+  const revenue30 = paid.filter((b) => b.starts_at >= ago(30)).reduce((s, b) => s + (b.amount_pkr ?? 0), 0);
+  const upcoming = bookings.filter((b) => b.status === "booked" && b.ends_at >= now).sort((a, b) => a.starts_at.localeCompare(b.starts_at));
+  const toCheck = bookings.filter((b) => b.payment_status === "submitted").length;
+  const booked = leads.filter((l) => l.stage !== "new").length;
+  const clients = leads.filter((l) => l.stage === "client").length;
+  const stages = Object.keys(STAGE_LABEL).map((k) => [k, leads.filter((l) => l.stage === k).length] as const);
+  const sources = [...leads.reduce((m, l) => m.set(l.source || "unknown", (m.get(l.source || "unknown") ?? 0) + 1), new Map<string, number>())]
+    .sort((a, b) => b[1] - a[1]).slice(0, 8);
 
-  const card = (b: Booking) => (
-    <article key={b.id} className="card">
-      <div className="row"><b>{fmtDay(b.starts_at)}, {fmtTime(b.starts_at)}</b><span className="tag">{STATUS[b.status]}</span>{PAY[b.payment_status] && <span className="tag">{PAY[b.payment_status]}</span>}</div>
-      <p><b>{b.name}</b>, {b.city} ({b.gender})<br />{b.goal}. {b.experience}. Start: {b.start_when.toLowerCase()}.</p>
-      {b.notes && <p className="pre">{b.notes}</p>}
-      {b.package_name && <p>{b.package_name}: {fmtPkr(b.amount_pkr ?? 0)}</p>}
-      <div className="row">
-        <a className="btn small" href={waLink(b.phone, `Hi ${b.name}, this is Coach Bukhari's team about your call on ${fmtDay(b.starts_at)} at ${fmtTime(b.starts_at)}.`)} target="_blank" rel="noreferrer">WhatsApp</a>
-        {["requested", "rejected"].includes(b.payment_status) && <CopyButton text={`/pay/${b.token}`} label="Copy payment link" />}
-        {b.status === "booked" && (["completed", "no_show", "cancelled"] as const).map((x) => (
-          <form action={setStatus} key={x}><input type="hidden" name="id" value={b.id} /><input type="hidden" name="status" value={x} /><Submit className="btn small quiet" busy="Saving">{x === "cancelled" ? "Cancel call" : STATUS[x]}</Submit></form>
-        ))}
-      </div>
-      {b.payment_status === "submitted" && (
-        <div className="row">
-          {proofs.get(b.id) ? <a href={proofs.get(b.id)} target="_blank" rel="noreferrer">View screenshot</a> : <span>Screenshot could not be loaded</span>}
-          {[["approved", "Approve payment"], ["rejected", "Reject"]].map(([v, l]) => (
-            <form action={reviewPayment} key={v}><input type="hidden" name="id" value={b.id} /><input type="hidden" name="decision" value={v} /><Submit className={v === "approved" ? "btn small" : "btn small quiet"} busy="Saving">{l}</Submit></form>
-          ))}
-        </div>
-      )}
-      {["none", "requested", "rejected"].includes(b.payment_status) && b.status !== "cancelled" && priced.length > 0 && (
-        <form action={requestPayment} className="row">
-          <input type="hidden" name="id" value={b.id} />
-          <select name="package_id" defaultValue={b.package_id ?? ""} required aria-label="Package"><option value="" disabled>Choose package</option>{priced.map((p) => <option key={p.id} value={p.id}>{p.name} ({fmtPkr(p.price_pkr!)})</option>)}</select>
-          <Submit className="btn small quiet" busy="Saving">Create payment link</Submit>
-        </form>
-      )}
-    </article>
-  );
-  const upcoming = (must(up) as Booking[]).filter((b) => b.payment_status !== "submitted");
-  const older = must(past) as Booking[];
+  const tiles: [string, string, string?][] = [
+    ["Leads today", String(since(1))], ["Leads, last 7 days", String(since(7))], ["Leads, last 30 days", String(since(30))], ["All leads", String(leads.length)],
+    ["Upcoming calls", String(upcoming.length)], ["Show-up rate", pct(done, done + noShow), `${done} done, ${noShow} no-show`],
+    ["Paid clients", String(clients), `${pct(clients, leads.length)} of leads`], ["Revenue, last 30 days", fmtPkr(revenue30), `${fmtPkr(revenue)} all time`],
+  ];
   return (
-    <AdminShell title="Bookings">
-      {checks.length > 0 && <><h2>Payments to check</h2>{checks.map(card)}</>}
-      <h2>Upcoming calls</h2>
-      {upcoming.length ? upcoming.map(card) : <p>No upcoming calls. Check that your hours are set in Settings.</p>}
-      {older.length > 0 && <><h2>Past and cancelled</h2>{older.map(card)}</>}
+    <AdminShell title="Dashboard">
+      {toCheck > 0 && <p className="note"><b>{toCheck} payment{toCheck > 1 ? "s" : ""} to check.</b> <Link href="/admin/calls">Open calls</Link></p>}
+      <div className="tiles">{tiles.map(([l, v, s]) => <div key={l} className="tile"><small>{l}</small><b>{v}</b>{s && <span>{s}</span>}</div>)}</div>
+
+      <div className="two">
+        <section className="card">
+          <h2>Funnel</h2>
+          <div className="bars-h">
+            {[["Filled in details", leads.length], ["Booked a call", booked], ["Became clients", clients]].map(([l, n]) => (
+              <p key={l as string}><span>{l}</span><i style={{ width: pct(n as number, leads.length) === "–" ? "0%" : pct(n as number, leads.length) }} /><b>{n}</b></p>
+            ))}
+          </div>
+          <h2>By stage</h2>
+          <ul className="plain">{stages.map(([k, n]) => <li key={k}><Link href={`/admin/leads?stage=${k}`}>{STAGE_LABEL[k as Lead["stage"]]}</Link><b>{n}</b></li>)}</ul>
+        </section>
+        <section className="card">
+          <h2>Where leads come from</h2>
+          {sources.length ? <ul className="plain">{sources.map(([s, n]) => <li key={s}><span>{s}</span><b>{n}</b></li>)}</ul> : <p>No leads yet.</p>}
+          <p className="fine">Add ?utm_source=instagram (or facebook, tiktok…) to links you share to see them here.</p>
+        </section>
+      </div>
+
+      <div className="two">
+        <section className="card">
+          <div className="row between"><h2>Newest leads</h2><Link href="/admin/leads">See all</Link></div>
+          {leads.length ? <ul className="plain">{leads.slice(0, 8).map((l) => (
+            <li key={l.id}><span><b>{l.name}</b>, {l.city}<br /><small>{fmtDay(l.created_at)} · {l.goal}</small></span><span className={`tag st-${l.stage}`}>{STAGE_LABEL[l.stage]}</span></li>
+          ))}</ul> : <p>No leads yet. They appear here as soon as someone fills in their details.</p>}
+        </section>
+        <section className="card">
+          <div className="row between"><h2>Next calls</h2><Link href="/admin/calls">See all</Link></div>
+          {upcoming.length ? <ul className="plain">{upcoming.slice(0, 8).map((b) => (
+            <li key={b.id}><span><b>{b.name}</b></span><span>{fmtDay(b.starts_at)}, {fmtTime(b.starts_at)}</span></li>
+          ))}</ul> : <p>No upcoming calls.</p>}
+        </section>
+      </div>
     </AdminShell>
   );
 }

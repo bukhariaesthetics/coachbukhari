@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { visitSource } from "@/lib/source";
 
 export type NavLink = { id: string; label: string };
 
@@ -13,6 +14,7 @@ export function Nav({ links }: { links: NavLink[] }) {
   const [docked, setDocked] = useState(false);
   const [active, setActive] = useState("");
   const [open, setOpen] = useState(false);
+  useEffect(() => { visitSource(); }, []); // remember the ad or site they came from
   useEffect(() => {
     const onScroll = () => setDocked(window.scrollY > 520);
     onScroll();

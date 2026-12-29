@@ -2,7 +2,8 @@
 import Link from "next/link";
 import { startTransition, useActionState, useEffect, useRef, useState } from "react";
 import { EXPERIENCE, GENDERS, GOALS, START } from "@/lib/options";
-import { book } from "../actions";
+import { visitSource } from "@/lib/source";
+import { book, saveLead } from "../actions";
 
 type View = { date: string; label: string; slots: { iso: string; label: string }[] };
 
@@ -25,6 +26,8 @@ export default function BookingForm({ days, minutes, intro, note }: { days: View
   const day = days.find((d) => d.date === date) ?? days[0];
 
   useEffect(() => { if (state?.field && state.field !== "slot") setStep(1); }, [state]);
+  const [source, setSource] = useState("");
+  useEffect(() => setSource(visitSource()), []);
 
   return (
     <form className="stack" onSubmit={(e) => {
@@ -72,9 +75,13 @@ export default function BookingForm({ days, minutes, intro, note }: { days: View
         <label>Anything we should know? <i>Optional</i>
           <textarea name="notes" rows={2} maxLength={600} placeholder="Injuries, what you've tried before" /></label>
         <input name="website" tabIndex={-1} autoComplete="off" className="trap" aria-hidden="true" />
+        <input type="hidden" name="source" value={source} />
         <button type="button" className="btn wide" onClick={() => {
           const bad = details.current?.querySelector<HTMLInputElement>("input:invalid, textarea:invalid");
           if (bad) return void bad.reportValidity();
+          const data = new FormData(details.current!.closest("form")!);
+          if (cc === "+92") data.set("phone", "+92" + String(data.get("phone") ?? "").replace(/^\+?92|^0/, ""));
+          saveLead(data).catch(() => {});
           setStep(2);
         }}>Choose a time</button>
         {intro && <button type="button" className="link" onClick={() => setStep(0)}>Back</button>}

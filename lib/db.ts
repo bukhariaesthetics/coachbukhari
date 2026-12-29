@@ -93,3 +93,12 @@ export async function underLimit(action: string, max: number, minutes: number) {
   if (r.error) throw new Error(r.error.message);
   return (r.count ?? 0) <= max;
 }
+
+export type Lead = {
+  id: string; created_at: string; updated_at: string; name: string; phone: string; city: string; gender: string;
+  goal: string; experience: string; start_when: string; notes: string; source: string;
+  stage: "new" | "booked" | "contacted" | "client" | "lost"; admin_note: string; booking_id: string | null;
+};
+export const STAGE_LABEL: Record<Lead["stage"], string> = {
+  new: "New, no call yet", booked: "Call booked", contacted: "Contacted", client: "Paid client", lost: "Not interested",
+};

@@ -231,9 +231,24 @@ fieldset { border:0; padding:0; min-width:0; } legend { font-weight:600; font-si
 .tag { background:#f1efe9; border-radius:6px; padding:.1rem .55rem; font-size:.82rem; font-weight:600; }
 .grid { display:grid; gap:1rem; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); align-items:end; }
 .check { display:flex; align-items:center; gap:.5rem; } .check input { width:1.1rem; height:1.1rem; } .wide-l { width:8.5rem; }
+.tiles { display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:.8rem; }
+.tile { background:#fff; border:1px solid var(--line); border-radius:16px; padding:1.1rem 1.2rem; display:grid; gap:.15rem; }
+.tile small { font-size:.72rem; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:var(--mute); }
+.tile b { font-family:var(--display),Impact,sans-serif; font-weight:400; font-size:2.4rem; line-height:1.05; }
+.tile span { font-size:.8rem; color:var(--soft); }
+.two { display:grid; grid-template-columns:1fr 1fr; gap:1rem; align-items:start; }
+.plain { list-style:none; padding:0; display:grid; } .plain li { display:flex; justify-content:space-between; align-items:center; gap:1rem; padding:.6rem 0; border-bottom:1px solid var(--line); font-size:.92rem; } .plain li:last-child { border:0; }
+.plain small { color:var(--mute); }
+.bars-h p { display:grid; grid-template-columns:9rem 1fr 3rem; align-items:center; gap:.7rem; font-size:.88rem; margin:.4rem 0; }
+.bars-h i { height:10px; border-radius:6px; background:var(--grad); min-width:4px; } .bars-h b { text-align:right; }
+.lead small { color:var(--mute); }
+.lead-edit { display:grid; grid-template-columns:auto 1fr auto; gap:.5rem; align-items:center; }
+.st-new { background:#e8f1fd; color:#0058b0; } .st-booked { background:#fff4d6; color:#7a5600; } .st-contacted { background:#efe7fd; color:#5b2fa8; }
+.st-client { background:#ddf5e4; color:#146c32; } .st-lost { background:#eee; color:#777; }
 .thumbimg { width:88px; height:88px; object-fit:cover; border-radius:12px; }
 
 @media (max-width:900px) {
+  .two { grid-template-columns:1fr; } .lead-edit { grid-template-columns:1fr; }
   .links { display:none; } .burger { display:flex; } .pill .cta { margin-left:auto; }
   .pill.docked .brand span { display:none; }
   .wa { bottom:5.4rem; right:1rem; width:50px; height:50px; }

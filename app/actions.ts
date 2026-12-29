@@ -7,19 +7,55 @@ import { normalisePhone } from "@/lib/slots";
 
 export type FormState = { error: string; field?: string } | null;
 
+type Details = { name: string; phone: string; city: string; gender: string; goal: string; experience: string; start_when: string; notes: string; source: string };
+const field = (f: FormData) => (k: string, max: number) => String(f.get(k) ?? "").trim().slice(0, max);
+
+function readDetails(f: FormData): Details | FormState {
+  const get = field(f);
+  if (get("website", 10)) return { error: "Something went wrong. Please try again." }; // hidden bot trap
+  const d = {
+    name: get("name", 80), phone: normalisePhone(get("phone", 30)) ?? "", city: get("city", 60), notes: get("notes", 600),
+    gender: get("gender", 40), goal: get("goal", 60), experience: get("experience", 60), start_when: get("start_when", 60),
+    source: get("source", 80).replace(/[^\w .:/-]/g, ""),
+  };
+  if (d.name.length < 2) return { error: "Enter your name.", field: "name" };
+  if (!d.phone) return { error: "Enter a valid WhatsApp number, like 0300 1234567. Overseas numbers need the + and country code.", field: "phone" };
+  if (!d.city) return { error: "Enter your city.", field: "city" };
+  if (!GENDERS.includes(d.gender) || !GOALS.includes(d.goal) || !EXPERIENCE.includes(d.experience) || !START.includes(d.start_when))
+    return { error: "Answer every question to continue.", field: "goal" };
+  return d;
+}
+
+/** Saves or refreshes a lead. A lead that has booked or paid keeps its stage. */
+async function upsertLead(d: Details, booking_id?: string) {
+  const c = db();
+  const { source, ...rest } = d;
+  const found = must(await c.from("leads").select("id, stage, source").eq("phone", d.phone).limit(1))[0];
+  const stage = booking_id ? (found?.stage === "client" ? "client" : "booked") : found ? undefined : "new";
+  const row = { ...rest, updated_at: new Date().toISOString(), ...(stage && { stage }), ...(booking_id && { booking_id }) };
+  if (found) must(await c.from("leads").update({ ...row, ...(!found.source && source && { source }) }).eq("id", found.id).select("id"));
+  else {
+    const r = await c.from("leads").insert({ ...row, source });
+    if (r.error?.code === "23505") return upsertLead(d, booking_id); // saved at the same moment by another request
+    must(r);
+  }
+}
+
+/** Called when someone finishes their details, so the coach can follow up even if they never pick a time. */
+export async function saveLead(f: FormData) {
+  if (!isLive()) return;
+  const d = readDetails(f);
+  if (!d || "error" in d) return;
+  if (!(await underLimit("lead", 20, 60))) return;
+  await upsertLead(d);
+}
+
 export async function book(_: FormState, f: FormData): Promise<FormState> {
   if (!isLive()) return { error: "Booking opens soon. This is a preview of the site." };
-  const get = (k: string, max: number) => String(f.get(k) ?? "").trim().slice(0, max);
-  if (get("website", 10)) return { error: "Something went wrong. Please try again." }; // hidden bot trap
-
-  const name = get("name", 80), city = get("city", 60), notes = get("notes", 600);
-  const phone = normalisePhone(get("phone", 30));
-  const gender = get("gender", 40), goal = get("goal", 60), experience = get("experience", 60), start_when = get("start_when", 60);
-  if (name.length < 2) return { error: "Enter your name.", field: "name" };
-  if (!phone) return { error: "Enter a valid WhatsApp number, like 0300 1234567. Overseas numbers need the + and country code.", field: "phone" };
-  if (!city) return { error: "Enter your city.", field: "city" };
-  if (!GENDERS.includes(gender) || !GOALS.includes(goal) || !EXPERIENCE.includes(experience) || !START.includes(start_when))
-    return { error: "Answer every question to continue.", field: "goal" };
+  const get = field(f);
+  const d = readDetails(f);
+  if (!d || "error" in d) return d as FormState;
+  const { name, phone, city, gender, goal, experience, start_when, notes } = d;
   if (!(await underLimit("book", 8, 60))) return { error: "Too many attempts. Please try again in an hour." };
 
   // Only times the server itself would offer are accepted.
@@ -36,9 +72,11 @@ export async function book(_: FormState, f: FormData): Promise<FormState> {
   const r = await c.from("bookings").insert({
     starts_at: slot, ends_at: new Date(Date.parse(slot) + call_minutes * 60_000).toISOString(),
     name, phone, city, gender, goal, experience, start_when, notes,
-  }).select("token").single();
+  }).select("id, token").single();
   if (r.error?.code === "23P01") return { error: "Someone just took that time. Please pick another.", field: "slot" };
-  redirect(`/booked/${must(r).token}?new=1`);
+  const created = must(r);
+  try { await upsertLead(d, created.id); } catch (e) { console.error("lead not saved", e); } // the booking itself is safe
+  redirect(`/booked/${created.token}?new=1`);
 }
 
 export async function uploadProof(_: FormState, f: FormData): Promise<FormState> {

@@ -14,8 +14,16 @@ export const adminReady = () =>
 const mac = (v: string) =>
   createHmac("sha256", `${process.env.SESSION_SECRET}:${process.env.ADMIN_PASSWORD}`).update(v).digest();
 
-export const passwordMatches = (p: string) =>
-  adminReady() && timingSafeEqual(mac(p), mac(process.env.ADMIN_PASSWORD!));
+/** The admin email, if one is set in Vercel. When set, sign-in needs it as well as the password. */
+export const adminEmail = () => (process.env.ADMIN_EMAIL ?? "").trim().toLowerCase();
+
+export const credentialsMatch = (email: string, p: string) => {
+  if (!adminReady()) return false;
+  const want = adminEmail();
+  const emailOk = !want || timingSafeEqual(mac(email.trim().toLowerCase()), mac(want));
+  const passOk = timingSafeEqual(mac(p), mac(process.env.ADMIN_PASSWORD!));
+  return emailOk && passOk;
+};
 
 export async function startSession() {
   const exp = String(Date.now() + DAYS * 86_400_000);

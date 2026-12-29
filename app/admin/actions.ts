@@ -1,7 +1,7 @@
 "use server";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { endSession, passwordMatches, requireAdmin, startSession } from "@/lib/auth";
+import { endSession, credentialsMatch, requireAdmin, startSession } from "@/lib/auth";
 import { db, isLive, must, underLimit } from "@/lib/db";
 import { readImage } from "@/lib/images";
 import { normalisePhone } from "@/lib/slots";
@@ -15,7 +15,7 @@ const clamp = (n: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, M
 export async function login(_: FormState, f: FormData): Promise<FormState> {
   if (!isLive()) return { error: "Connect the database first." };
   if (!(await underLimit("login", 8, 15))) return { error: "Too many attempts. Try again in 15 minutes." };
-  if (!passwordMatches(String(f.get("password") ?? ""))) return { error: "That password is not right." };
+  if (!credentialsMatch(String(f.get("email") ?? ""), String(f.get("password") ?? ""))) return { error: "That email or password is not right." };
   await startSession();
   redirect("/admin");
 }
@@ -27,7 +27,7 @@ export async function logout() {
 export async function setStatus(f: FormData) {
   await requireAdmin();
   ok(await db().from("bookings").update({ status: str(f, "status") }).eq("id", str(f, "id")));
-  revalidatePath("/admin");
+  revalidatePath("/admin/calls");
 }
 export async function requestPayment(f: FormData) {
   await requireAdmin();
@@ -37,13 +37,14 @@ export async function requestPayment(f: FormData) {
   ok(await c.from("bookings").update({
     package_id: p.id, package_name: p.name, amount_pkr: p.price_pkr, payment_status: "requested",
   }).eq("id", str(f, "id")).in("payment_status", ["none", "requested", "rejected"]));
-  revalidatePath("/admin");
+  revalidatePath("/admin/calls");
 }
 export async function reviewPayment(f: FormData) {
   await requireAdmin();
   const next = str(f, "decision") === "approved" ? "approved" : "rejected";
-  ok(await db().from("bookings").update({ payment_status: next }).eq("id", str(f, "id")).eq("payment_status", "submitted"));
-  revalidatePath("/admin");
+  const r = must(await db().from("bookings").update({ payment_status: next }).eq("id", str(f, "id")).eq("payment_status", "submitted").select("phone"));
+  if (next === "approved" && r[0]) ok(await db().from("leads").update({ stage: "client", updated_at: new Date().toISOString() }).eq("phone", r[0].phone));
+  revalidatePath("/admin/calls");
 }
 
 export async function savePackage(f: FormData) {
@@ -141,4 +142,20 @@ export async function unblockDate(f: FormData) {
   await requireAdmin();
   ok(await db().from("blocked_dates").delete().eq("day", str(f, "day")));
   revalidatePath("/admin/settings");
+}
+
+const STAGES = ["new", "booked", "contacted", "client", "lost"];
+export async function updateLead(f: FormData) {
+  await requireAdmin();
+  const stage = str(f, "stage");
+  ok(await db().from("leads").update({
+    ...(STAGES.includes(stage) && { stage }), admin_note: str(f, "admin_note", 1000), updated_at: new Date().toISOString(),
+  }).eq("id", str(f, "id")));
+  revalidatePath("/admin/leads");
+  revalidatePath("/admin");
+}
+export async function deleteLead(f: FormData) {
+  await requireAdmin();
+  ok(await db().from("leads").delete().eq("id", str(f, "id")));
+  revalidatePath("/admin/leads");
 }
