@@ -144,12 +144,16 @@ export default async function Home() {
         <div className="wrap">
           <Eyebrow>Why most people never stick with it</Eyebrow>
           <Title a="Most diets fail." b="Here's what we do differently." />
-          <div className="probs">{PROBLEMS.map((p) => (
-            <div key={p.title} className="card prob">
-              <div className="pbad"><span className="pic no"><Icon name="x" /></span><div><h3>{p.title}</h3><p>{p.text}</p></div></div>
-              <div className="pfix"><span className="pic yes"><Icon name="check" /></span><p>{p.fix}</p></div>
-            </div>
-          ))}</div>
+          <div className="vs">
+            <div className="vsrow vshead"><span><Icon name="x" /> Most diets</span><span><Icon name="check" /> With Coach Bukhari</span></div>
+            {PROBLEMS.map((p) => (
+              <div key={p.title} className="vsrow">
+                <div className="vsbad"><b>{p.title}</b><p>{p.text}</p></div>
+                <div className="vsgood"><p>{p.fix}</p></div>
+              </div>
+            ))}
+          </div>
+          <div className="ctas"><a href="/book" className="btn">Book your free call <Icon name="arrow" /></a></div>
         </div>
       </section>
 

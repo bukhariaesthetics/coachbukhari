@@ -422,3 +422,21 @@ fieldset { border:0; padding:0; min-width:0; } legend { font-weight:600; font-si
   .mrow::-webkit-scrollbar { display:none; } .mrow > * { scroll-snap-align:start; }
   .mrow .rest { display:flex; } .meals .more { display:none; } .mswipe { display:block; margin-top:.8rem; }
 }
+
+/* problems as a side-by-side comparison */
+.vs { margin-top:2.2rem; background:#fff; border:1px solid var(--line); border-radius:22px; overflow:hidden; }
+.vsrow { display:grid; grid-template-columns:1fr 1fr; }
+.vsrow + .vsrow { border-top:1px solid var(--line); }
+.vsrow > * { padding:1.2rem 1.4rem; }
+.vshead span { display:flex; align-items:center; gap:.5rem; padding:.9rem 1.4rem; font-weight:800; font-size:.8rem; letter-spacing:.08em; text-transform:uppercase; }
+.vshead span:first-child { color:#b3261e; background:#fdf1f0; } .vshead span:last-child { color:#0f7a3d; background:#eef8f1; }
+.vshead svg { width:16px; height:16px; }
+.vsbad b { display:block; font-size:1.02rem; margin-bottom:.25rem; }
+.vsbad p { color:var(--mute); font-size:.92rem; line-height:1.45; }
+.vsgood { background:#f6fbf7; display:flex; align-items:center; }
+.vsgood p { font-weight:700; font-size:.98rem; line-height:1.4; }
+.vs + .ctas { justify-content:center; margin-top:1.6rem; }
+@media (max-width:560px) {
+  .vsrow > * { padding:.9rem .85rem; } .vshead span { padding:.75rem .85rem; font-size:.66rem; letter-spacing:.04em; }
+  .vsbad b { font-size:.9rem; } .vsbad p { font-size:.8rem; } .vsgood p { font-size:.84rem; }
+}
