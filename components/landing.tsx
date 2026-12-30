@@ -43,7 +43,7 @@ export function VideoCard({ src, kind, thumb }: { src: string; kind: "embed" | "
   return (
     <div className="vcard">
       {play ? <iframe src={src + (thumb ? "&autoplay=1" : "")} title="How the coaching works" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen />
-        : <button className="thumb" onClick={() => setPlay(true)} aria-label="Play video"><img src={thumb!} alt="" /><span className="play"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="currentColor" /></svg></span></button>}
+        : <button className="thumb" onClick={() => setPlay(true)} aria-label="Play video"><img src={thumb!} alt="" onError={(e) => { const i = e.currentTarget; if (i.src.includes("maxresdefault")) i.src = i.src.replace("maxresdefault", "hqdefault"); }} /><span className="play"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="currentColor" /></svg></span></button>}
     </div>
   );
 }
