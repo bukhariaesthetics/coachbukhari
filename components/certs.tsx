@@ -15,12 +15,13 @@ export default function Certs() {
   const slides = CERTS.map((c) => ({ src: `/certs/${c.id}.webp`, caption: `${c.title} · ${c.by}` }));
   return (
     <div className="certs">
-      <p className="certhead">Certified coach <span>{CERTS.length} certificates · tap to view</span></p>
-      <div className="certrow">
+      <p className="certhead">Certifications <span>{CERTS.length} · tap any one to view</span></p>
+      <div className="certlist">
         {CERTS.map((c, i) => (
           <button key={c.id} className="cert" onClick={() => open(slides, i)} aria-label={`View certificate: ${c.title}`}>
-            <img src={`/certs/${c.id}.webp`} alt="" loading="lazy" />
-            <b>{c.title}</b><small>{c.by}</small>
+            <span className="certimg"><img src={`/certs/${c.id}.webp`} alt="" loading="lazy" /></span>
+            <span className="certtxt"><b>{c.title}</b><small>{c.by}</small></span>
+            <span className="certview" aria-hidden="true">View</span>
           </button>
         ))}
       </div>
